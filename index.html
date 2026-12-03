@@ -23,6 +23,13 @@ select{font:inherit}
 @keyframes dcbootlight{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1)}70%{opacity:.85;transform:scale(6)}100%{opacity:0;transform:scale(8)}}
 @keyframes dcscan{0%{top:6%}50%{top:90%}100%{top:6%}}
 /* ステータス・ヘッダー */
+#app{--lbh:calc(env(safe-area-inset-top) + 24px)}
+#linkbar{display:none;position:absolute;left:0;right:0;top:0;height:var(--lbh);z-index:61;background:#30b453;color:#fff;font-size:11.5px;font-weight:700;align-items:flex-end;justify-content:space-between;padding:0 14px 4px;letter-spacing:.02em;cursor:pointer}
+#linkbar .lbt{font-weight:600;font-size:11px}
+#app.linked{padding-top:var(--lbh)}
+#app.linked #linkbar{display:flex}
+#app.linked #status{padding-top:4px}
+#app.linked #lock{padding-top:var(--lbh)}
 #status{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 5px) 16px 3px;font-size:12px;font-weight:600;color:#e8eef5;background:#070a10}
 #hdr{display:flex;gap:6px;align-items:center;padding:7px 10px;background:#070a10;border-bottom:1px solid rgba(255,255,255,.08)}
 #objBtn{flex:1;min-width:0;text-align:left;font-size:12.5px;line-height:1.4;color:#f5d78a;background:rgba(245,215,138,.08);border:1px solid rgba(245,215,138,.25)!important;border-radius:9px;padding:6px 10px}
@@ -375,6 +382,7 @@ select{font:inherit}
 </head>
 <body>
 <div id="app">
+  <div id="linkbar"><span id="lbTime"></span><span class="lbt">🔗 部活アーカイブ：外部デバイスと接続中</span></div>
   <div id="status"><span id="stDate">8/20</span><span id="stTime">18:30</span><span>📶 🔋</span></div>
   <div id="hdr"><button id="objBtn"></button><button class="hb" id="logBtn">ログ</button><button class="hb" id="histBtn">履歴</button><button class="hb hint" id="hintBtn">ヒント</button></div>
   <div id="screen">
@@ -496,7 +504,11 @@ $("#objBtn").onclick=()=>{const now=Date.now();objTaps=objTaps.filter(t=>now-t<1
   const o=$("#objInfo");if(!o.textContent){return}o.style.display=o.style.display==="block"?"none":"block"};
 $("#objInfo").onclick=()=>$("#objInfo").style.display="none";
 document.addEventListener("click",e=>{if(e.target.closest("[data-home]")){if(F().guideHome)flag({guideHome:false});show("home")}});
-(function clock(){const d=new Date();const t=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;$("#stTime").textContent=t;setTimeout(clock,20000)})();
+function linkUI(){$("#app").classList.toggle("linked",S.pre==="lock"||S.phase>=1)}
+$("#linkbar").onclick=()=>toast("「部活アーカイブ」の画面の中だけが、外部のデバイスとつながっているようだ");
+(function clock(){const d=new Date();$("#lbTime").textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const m=18*60+30+Math.floor((Date.now()-(S.linkAt||Date.now()))/60000)%(24*60);$("#stTime").textContent=`${Math.floor(m/60)%24}:${String(m%60).padStart(2,"0")}`;
+  linkUI();setTimeout(clock,15000)})();
 
 /* ================= エフェクト ================= */
 function fxOn(id,ms){const el=$("#"+id);el.style.display=id==="fxRipple"?"flex":"block";
@@ -905,7 +917,7 @@ const FLOWS={
     flag({alibiGuide:true});hist("SNSのURLを自分のブラウザで開くと「その後」が見られる","sns")},
   async bootUp(){$("#boot").style.display="flex";S.phase=1;save();show("home");hist("見知らぬスマホとつながった","");
     await sleep(2500);$("#boot").style.display="none";
-    await sub(["（引き継ぎ資料を開いたはずなのに…）あれ…？ 画面が勝手に切り替わった。自分のスマホのはずなのに、見たことのないホーム画面になっている。なんだかホーム画面が古臭いな。一体いつのスマホなんだろう？？","⟪もしかして、引き継ぎ資料を開いたことで、過去の誰かのスマホとつながってしまった……？⟫","何か手がかりになるものはないだろうか...？「写真」アプリを探そう。"])},
+    await sub(["（引き継ぎ資料を開いたはずなのに…）あれ…？ 画面が勝手に切り替わった。自分のスマホのはずなのに、見たことのないホーム画面になっている。なんだかホーム画面が古臭いな。一体いつのスマホなんだろう？？","⟪もしかして、引き継ぎ資料を開いたことで、過去の誰かのスマホとつながってしまった……？⟫","画面のいちばん上には、いつも通りの「今」の時計が出ている。⟪つながっているのは、この「部活アーカイブ」の画面の中だけ⟫みたいだ。","何か手がかりになるものはないだろうか...？「写真」アプリを探そう。"])},
   async afterFirstText(o){await sleep(((o&&o.len)||5)*50+700);
     await sub(["その時、何かが起こってしまったような、繋がったような、不思議な心地がした"]);quake();await sleep(1300);
     S.phase=4;save();refresh();await FLOWS.startP4()},
@@ -1071,10 +1083,10 @@ async function connect(){const v=$("#archive"),b=$("#handBtn");b.textContent="�
   await sleep(1400);v.classList.add("jitter");await sleep(900);
   const g=$("#glitch"),gt=$("#gtxt");g.style.display="block";
   for(const t of["CONNECTING…","SYNC ████","██████","DEVICE LINKED"]){gt.textContent=t;await sleep(520)}
-  g.style.display="none";v.classList.remove("jitter");v.style.display="none";S.pre="lock";save();show("lock")}
+  g.style.display="none";v.classList.remove("jitter");v.style.display="none";S.pre="lock";S.linkAt=Date.now();save();linkUI();show("lock")}
 /* ================= 起動 ================= */
 $("#lockBtn").onclick=()=>{if(S.phase===0)runFlow("bootUp");else show(S.screen&&S.screen!=="lock"?S.screen:"home")};
-function boot(){refreshHeader();if(S.phase===4&&S.inputMode==="camera"){S.inputMode="camAttach";save()}
+function boot(){refreshHeader();linkUI();if(S.phase===4&&S.inputMode==="camera"){S.inputMode="camAttach";save()}
   if(F().rewritten&&S.pre==="archive"){curView="lock";$("#hdr").style.visibility="hidden";showArchive(false);return}
   if(S.phase===0){if(S.pre==="lock"){show("lock");return}curView="lock";$("#hdr").style.visibility="hidden";if(S.pre==="archive")showArchive(false);else showInstall();return}
   if(S.flow){const fl=S.flow;S.chat=S.chat.slice(0,fl.at);S.flow=null;save();show(["memo","home"].includes(S.screen)?S.screen:"memo");runFlow(fl.name,fl.arg);return}
