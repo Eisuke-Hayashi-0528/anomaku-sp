@@ -435,7 +435,7 @@ select{font:inherit}
   <div id="glitch"><div class="g1"></div><div class="g2"></div><div class="g3" id="gtxt">CONNECTING…</div></div>
   <div id="lock"><div class="t" id="lockTime">18:30</div><div class="d">8月20日 月曜日</div><button id="lockBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6dcee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0"></path></svg>タップして解除</button></div>
 </div>
-<script src="data.js"></script>
+<script src="data.js?v=202612040342"></script>
 <script src="assets/jsQR.js"></script>
 <script>
 (function(){
@@ -573,7 +573,7 @@ function onAppTap(key){const f=F(),p=S.phase;
     if(p===1&&!f.photosSubDone){flag({photosSubDone:true});setTimeout(()=>sub(["当時の写真がたくさん残っている。何か分かることがあるかもしれない。まず、いつの時代のスマホか特定できる写真は無いだろうか？"]).then(()=>setTimeout(()=>flag({guideHint:true}),300)),400)}
     return}
   if(key==="files"){show("files");return}
-  if(key==="memo"){memoBadge=false;show("memo");
+  if(key==="memo"){memoBadge=false;show("memo");healInput();
     if(p===3&&!f.memoSubDone){S.flags.memoSubDone=true;S.inputMode="text";save();renderComposer();
       setTimeout(()=>sub(["吹き出しスタイルの、気軽に書き込めるメモ帳みたいだ。ここに蒼真さんは日ごろの演劇部での活動のことをメモにして記録していたらしい。まだ書き込めるのだろうか。何か、試しに記入してみよう。"]).then(()=>{flag({guideInput:true});renderComposer()}),400)}
     if(f.rewritten&&!f.finalRead)flag({finalRead:true});
@@ -698,6 +698,10 @@ function renderComposer(){const cp=$("#composer"),f=F(),m=S.inputMode;
   if(f.editUnlocked&&!f.rewritten){cp.innerHTML=`<div class="cprow"><div class="cin ro">添付：✉️ 父の手紙</div><button class="csend" style="font-weight:700" id="ltr">手紙を送る</button></div>`;$("#ltr").onclick=onLetterSend;return}
   if(m==="dead"){cp.innerHTML=`<div class="cprow cdead"><div class="cin">メッセージを送信できません</div><div class="csend">送信</div></div>`;return}
   cp.innerHTML="";}
+function healInput(){if(S.flow||subActive||pendingReply)return;let ch=false;
+  if(S.phase===3&&S.flags.memoSubDone&&S.inputMode==="none"&&!S.chat.some(m=>m.type==="me")){S.inputMode="text";ch=true}
+  if(S.phase===4&&S.inputMode==="camera"){S.inputMode="camAttach";ch=true}
+  if(ch){save();renderComposer()}}
 function wireSend(){const go=()=>onSend($("#draft").value);$("#sendBtn").onclick=go;$("#draft").onkeydown=e=>{if(e.key==="Enter")go()}}
 function onSend(v){const txt=String(v||"").trim();if(!txt)return;
   if(S.inputMode==="text"&&S.phase===3){S.inputMode="none";S.flags.guideInput=false;save();renderComposer();push({type:"me",text:txt},true);runFlow("afterFirstText",{len:txt.length});return}
@@ -1070,7 +1074,7 @@ async function connect(){const v=$("#archive"),b=$("#handBtn");b.textContent="�
   g.style.display="none";v.classList.remove("jitter");v.style.display="none";S.pre="lock";save();show("lock")}
 /* ================= 起動 ================= */
 $("#lockBtn").onclick=()=>{if(S.phase===0)runFlow("bootUp");else show(S.screen&&S.screen!=="lock"?S.screen:"home")};
-function boot(){refreshHeader();
+function boot(){refreshHeader();if(S.phase===4&&S.inputMode==="camera"){S.inputMode="camAttach";save()}
   if(F().rewritten&&S.pre==="archive"){curView="lock";$("#hdr").style.visibility="hidden";showArchive(false);return}
   if(S.phase===0){if(S.pre==="lock"){show("lock");return}curView="lock";$("#hdr").style.visibility="hidden";if(S.pre==="archive")showArchive(false);else showInstall();return}
   if(S.flow){const fl=S.flow;S.chat=S.chat.slice(0,fl.at);S.flow=null;save();show(["memo","home"].includes(S.screen)?S.screen:"memo");runFlow(fl.name,fl.arg);return}
