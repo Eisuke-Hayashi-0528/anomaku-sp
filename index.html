@@ -102,6 +102,9 @@ select{font:inherit}
 #ialert .ar{display:flex;border-top:1px solid #d1d1d6}
 #ialert .ar button{flex:1;padding:11px;font-size:16px;color:#0a7aff}
 #ialert .ar button+button{border-left:1px solid #d1d1d6;font-weight:700}
+#plea{position:absolute;inset:0;z-index:64;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;padding:0 34px;cursor:pointer}
+#plea .pt{color:#efe6d4;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:19px;line-height:2.2;letter-spacing:.08em;text-align:center;min-height:6em;white-space:pre-wrap;text-shadow:0 0 12px rgba(255,230,190,.35)}
+#plea .pn{margin-top:28px;color:#8a7d66;font-size:12px;opacity:0;transition:opacity .6s}
 #glitch{position:absolute;inset:0;z-index:63;display:none;overflow:hidden;background:#000}
 #glitch .g1{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 4px);animation:gscan .12s steps(2) infinite}
 #glitch .g2{position:absolute;left:0;right:0;height:18%;background:linear-gradient(90deg,#ff2f6d,#2fe7ff);mix-blend-mode:screen;opacity:.55;animation:gbar .5s steps(5) infinite}
@@ -440,6 +443,7 @@ select{font:inherit}
   <div id="archive"></div>
   <div id="launch"><div class="lc"><div class="aico" style="width:110px;height:110px;border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.25)">ARCHICO</div><div class="ln">部活アーカイブ</div><div class="lsc">照里高等学校</div></div><div class="lsp"></div><div class="lv">ver 2.4.1</div></div>
   <div id="ialert"><div class="ab"><div class="at">“部活アーカイブ”は通知を送信します。よろしいですか？</div><div class="ad">通知方法は、テキスト、サウンド、アイコンバッジが利用できる可能性があります。</div><div class="ar"><button data-al="no">許可しない</button><button data-al="yes">許可</button></div></div></div>
+  <div id="plea"><div class="pt" id="pleaT"></div><div class="pn" id="pleaN">▼ タップで進む</div></div>
   <div id="glitch"><div class="g1"></div><div class="g2"></div><div class="g3" id="gtxt">CONNECTING…</div></div>
   <div id="lock"><div class="t" id="lockTime">18:30</div><div class="d">8月20日 月曜日</div><button id="lockBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6dcee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0"></path></svg>タップして解除</button></div>
 </div>
@@ -1083,7 +1087,15 @@ async function connect(){const v=$("#archive"),b=$("#handBtn");b.textContent="�
   await sleep(1400);v.classList.add("jitter");await sleep(900);
   const g=$("#glitch"),gt=$("#gtxt");g.style.display="block";
   for(const t of["CONNECTING…","SYNC ████","██████","DEVICE LINKED"]){gt.textContent=t;await sleep(520)}
-  g.style.display="none";v.classList.remove("jitter");v.style.display="none";S.pre="lock";S.linkAt=Date.now();save();linkUI();show("lock")}
+  v.classList.remove("jitter");v.style.display="none";
+  const pl=$("#plea"),pt=$("#pleaT"),pn=$("#pleaN");pt.textContent="";pn.style.opacity=0;pl.style.display="flex";g.style.display="none";
+  await sleep(900);const msg=C.pleaText||"どうか、\n私たちの演劇部の廃部を\n止めてほしい。\n\n秘密は、\nこのスマホの中に眠っている。";
+  let skip=false;pl.onclick=()=>{skip=true};
+  for(const ch of msg){if(skip){pt.textContent=msg;break}pt.textContent+=ch;await sleep(ch==="\n"?420:ch==="。"||ch==="、"?260:85)}
+  await sleep(skip?300:700);pn.style.opacity=1;await new Promise(r=>pl.onclick=r);pl.onclick=null;
+  pl.style.transition="opacity .6s";pl.style.opacity=0;
+  S.pre="lock";S.linkAt=Date.now();S.subLog.push({text:msg.replace(/\n+/g,""),at:Date.now()});save();linkUI();show("lock");
+  await sleep(650);pl.style.display="none";pl.style.opacity="";pl.style.transition=""}
 /* ================= 起動 ================= */
 $("#lockBtn").onclick=()=>{if(S.phase===0)runFlow("bootUp");else show(S.screen&&S.screen!=="lock"?S.screen:"home")};
 function boot(){refreshHeader();linkUI();if(S.phase===4&&S.inputMode==="camera"){S.inputMode="camAttach";save()}
