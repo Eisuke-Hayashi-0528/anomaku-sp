@@ -693,7 +693,7 @@ function renderComposer(){const cp=$("#composer"),f=F(),m=S.inputMode;
   if(m==="name"){cp.innerHTML=`<div class="cprow"><div class="cname">名前を入力：</div><input class="cin gold" id="draft" placeholder="あなたの名前" maxlength="12"><button class="csend gold" id="sendBtn">送信</button></div>`;wireSend();return}
   const A=(lab,btn,fn)=>{cp.innerHTML=`<div class="al">添付：${lab}</div><button class="abtn" id="attBtn">${btn}</button>`;$("#attBtn").onclick=fn};
   if(m==="report")return A("📷 2018年 活動報告書（金庫の中身）","報告書の写真を添付して送信",onReportSend);
-  if(m==="camAttach")return A("📷 2026年8月のカレンダー","写真を添付して送信",()=>runFlow("afterCalendar"));
+  if(m==="camAttach")return A("📱 部活アーカイブ（演劇部のページ）","スクリーンショットを添付して送信",()=>runFlow("afterCalendar"));
   if(m==="catalog")return A("🖼 灯火堂 無償貸出カタログ","カタログ写真を添付して送信",()=>runFlow("afterCatalogSend"));
   if(f.editUnlocked&&!f.rewritten){cp.innerHTML=`<div class="cprow"><div class="cin ro">添付：✉️ 父の手紙</div><button class="csend" style="font-weight:700" id="ltr">手紙を送る</button></div>`;$("#ltr").onclick=onLetterSend;return}
   if(m==="dead"){cp.innerHTML=`<div class="cprow cdead"><div class="cin">メッセージを送信できません</div><div class="csend">送信</div></div>`;return}
@@ -782,7 +782,10 @@ function renderCamera(){
   const r=$("#camRetry");if(r)r.onclick=()=>{stopCamera();setTimeout(startCamera,100)};
   const g=$("#qrGo");if(g){const go=()=>{const v=$("#qrIn").value.trim();if(v){$("#qrIn").value="";handleQrCode(v)}};g.onclick=go;$("#qrIn").onkeydown=e=>{if(e.key==="Enter")go()}}}
 $("#camStart").onclick=()=>startCamera();
-$("#camCenter").onclick=()=>{if(qrManual)return;camTaps++;if(camTaps>=5){qrManual=true;renderCamera()}};
+let camTapAt=0;
+$("#camWrap").addEventListener("click",e=>{if(qrManual)return;const r=$("#camWrap").getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  if(x<.2||x>.8||y<.2||y>.8)return;const now=Date.now();camTaps=now-camTapAt<1500?camTaps+1:1;camTapAt=now;
+  if(camTaps>=5){qrManual=true;renderCamera();toast("コードの入力欄を表示しました");const i=$("#qrIn");if(i)i.focus()}},true);
 function camErrText(n){if(!window.isSecureContext)return"（このページが「https://」で開かれていないため、カメラを使えません）";
   if(n==="NotAllowedError"||n==="SecurityError")return"（カメラが許可されていません）";if(n==="NotFoundError"||n==="OverconstrainedError")return"（カメラが見つかりません）";
   if(n==="NotReadableError")return"（他のアプリがカメラを使用中です）";return"（"+(n||"エラー")+"）"}
@@ -913,12 +916,11 @@ const FLOWS={
   async startP4b(){
     await me(["驚かせてごめんなさい。いたずらじゃないんです。","自分は2026年の生徒で、演劇部室の片付け中に、自分のスマホがなぜかあなたのスマホとつながってしまったんです。"],{id:"p4m6"});
     await soma(["2026年…？どういうこと？","今は2018年だよ？","未来から通信しているなんて、信じられないな…"],{id:"p4m7",t:2200});
-    await say(["どうやら、このスマホで過去の蒼真さんと連絡を取れているらしい...？何か、こっちが2026年であるということを証明できるものはないだろうか。⟪今が2026年8月だと分かるようなものを写真に撮って送れたらいいんだけど...⟫"]);
-    S.inputMode="camera";save();renderComposer()},
-  async afterCalendar(){S.inputMode="none";save();renderComposer();push({type:"me",text:"",attach:"2026年8月のカレンダー"});
+    await say(["どうやら、このスマホで過去の蒼真さんと連絡を取れているらしい...？何か、こっちが2026年であるということを証明できるものはないだろうか。","⟪そうだ、さっき開いた「部活アーカイブ」の演劇部のページ！⟫ あれを見せれば、分かってもらえるかもしれない。"]);
+    S.inputMode="camAttach";save();renderComposer()},
+  async afterCalendar(){S.inputMode="none";save();renderComposer();push({type:"me",text:"",attach:"部活アーカイブ（演劇部のページ）"});
     await sleep(900*SP());
-    await soma("確かに、このカレンダーはうちの部活のものだ...本当に【名前】は2026年の生徒なんだね",{t:2500});
-    await soma("この筆跡も、まさに顧問の先生のもの...ということはその後もずっと演劇部の顧問をしているのか。信じるしかないな");
+    await soma(["これ…うちの学校のアプリ？ 見たことないけど…","「1988年〜2025年」…「部員不在のため2025年度をもって活動を終了」…？","しかも「部室は2026年8月29日に片付け」って……本当に【名前】は2026年の生徒なんだね。信じるしかないな"],{t:2500});
     await me("信じてくれるんですね…！あの、部室にあるトロフィーも見ました。2017年に全国優勝した、すごく強くて素敵な部活ですよね。でも…学校の記録では、あなたの代の後に廃部になったことになっているんです。");
     await soma("廃部…！？なぜ！？弱くなったからってこと！？俺たちだって今、次の大会に向けて必死に練習しているのに…！");
     await me("このスマホの中に、その謎が眠っているみたいなんです。真相を明らかにするのを手伝ってくれませんか？廃部を防ぎたいんです。そして…自分も演劇部に入りたいんです！");
