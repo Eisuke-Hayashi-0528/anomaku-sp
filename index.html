@@ -898,7 +898,7 @@ const FLOWS={
     flag({alibiGuide:true});hist("SNSのURLを自分のブラウザで開くと「その後」が見られる","sns")},
   async bootUp(){$("#boot").style.display="flex";S.phase=1;save();show("home");hist("見知らぬスマホとつながった","");
     await sleep(2500);$("#boot").style.display="none";
-    await sub(["（引き継ぎ資料を開いたはずなのに…）あれ…？ 画面が勝手に切り替わった。自分のスマホのはずなのに、見たことのないホーム画面になっている。なんだかホーム画面が古臭いな。一体いつのスマホなんだろう？？","何か手がかりになるものはないだろうか...？「写真」アプリを探そう。"])},
+    await sub(["（引き継ぎ資料を開いたはずなのに…）あれ…？ 画面が勝手に切り替わった。自分のスマホのはずなのに、見たことのないホーム画面になっている。なんだかホーム画面が古臭いな。一体いつのスマホなんだろう？？","⟪もしかして、引き継ぎ資料を開いたことで、過去の誰かのスマホとつながってしまった……？⟫","何か手がかりになるものはないだろうか...？「写真」アプリを探そう。"])},
   async afterFirstText(o){await sleep(((o&&o.len)||5)*50+700);
     await sub(["その時、何かが起こってしまったような、繋がったような、不思議な心地がした"]);quake();await sleep(1300);
     S.phase=4;save();refresh();await FLOWS.startP4()},
@@ -937,10 +937,8 @@ const FLOWS={
     await me("2018年の全国大会直前におきた不祥事が理由で、31代は全国大会に出場できなかった");
     await soma(["不祥事！？しかも俺の代で…！？","そんな事件があったら顧問の先生が報告書を書いているはず。金庫に入れて保管していると思うけど、","【名前】、部室に金庫はある？"],{t:2500});
     await me(["金庫なら教室の前にあります！","でも、鍵がかかっているみたいです…。4桁の暗証番号が必要です。"]);
-    await soma(["あ、そういえば、前に先輩から金庫の暗証番号について手紙をもらったな。","えーと…","そういえばこんな紙があったな。写真を送るよ"]);
-    await soma(["これだ。"],{img:"safe-note.jpg",t:1600});
-    await soma(["うーん、難しいな...","よかったら考えてくれないか"]);
-    await sysBox("【金庫のパスワードが分かったら、実際に金庫を開けに行こう！】\n（金庫を開けて中の報告書を見つけたら、カメラで撮影して送ろう）");
+    await soma(["あ、それなら知ってる。前に先輩から金庫の暗証番号を教えてもらったんだ。","「4488」だよ。","……先生が番号を変えてなければ、そうなはずだけど、、どうだろう。"]);
+    await sysBox("【暗証番号「4488」で、実際に金庫を開けに行こう！】\n（金庫を開けて中の報告書を見つけたら、カメラで撮影して送ろう）");
     S.inputMode="camera";save();renderComposer()},
   async startP7(){S.phase=7;S.inputMode="none";save();refresh();hist("金庫の報告書を発見（2018/10/21・窃盗事件）","");
     push({type:"sys",text:"報告書の写真を確認しました"});
@@ -1066,7 +1064,7 @@ function showArchive(detail){const v=$("#archive"),aft=!!F().rewritten;v.style.d
 async function connect(){const v=$("#archive"),b=$("#handBtn");b.textContent="資料を読み込んでいます…";b.onclick=null;
   await sleep(1400);v.classList.add("jitter");await sleep(900);
   const g=$("#glitch"),gt=$("#gtxt");g.style.display="block";
-  for(const t of["CONNECTING…","SYNC ████","██████","CONNECTED"]){gt.textContent=t;await sleep(520)}
+  for(const t of["CONNECTING…","SYNC ████","██████","DEVICE LINKED"]){gt.textContent=t;await sleep(520)}
   g.style.display="none";v.classList.remove("jitter");v.style.display="none";S.pre="lock";save();show("lock")}
 /* ================= 起動 ================= */
 $("#lockBtn").onclick=()=>{if(S.phase===0)runFlow("bootUp");else show(S.screen&&S.screen!=="lock"?S.screen:"home")};
