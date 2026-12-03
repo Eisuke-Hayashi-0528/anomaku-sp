@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>部活アーカイブの案内（投影用）</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1217;overflow:hidden}
+body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;color:#1d2733}
+/* 1920×1080 の画面を、どの画面サイズでも16:9のまま拡大縮小して映す */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:#f7f5ef;overflow:hidden}
+.band{position:absolute;left:0;right:0;top:0;height:132px;background:#1f5f8b;display:flex;align-items:center;padding:0 96px;gap:26px;color:#fff}
+.band img{width:78px;height:78px;border-radius:50%;background:#fff;object-fit:cover}
+.band .sc{font-size:34px;font-weight:700;letter-spacing:.08em}
+.band .sub{font-size:24px;opacity:.8;margin-left:auto;letter-spacing:.06em}
+.main{position:absolute;left:96px;right:96px;top:190px;bottom:80px;display:flex;gap:84px}
+.left{flex:1;display:flex;flex-direction:column}
+h1{font-size:62px;line-height:1.35;margin:0 0 24px;white-space:nowrap;letter-spacing:.04em;color:#15324a}
+.lead{font-size:32px;line-height:1.7;margin:0 0 40px;color:#33414f}
+.lead b{color:#1f5f8b}
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:flex;align-items:center;gap:24px;font-size:38px;font-weight:700;color:#1d2733}
+.step .n{width:66px;height:66px;border-radius:50%;background:#1f5f8b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0}
+.step small{font-weight:400;color:#5b6876;font-size:28px;margin-left:6px}
+.note{margin-top:auto;font-size:25px;line-height:1.7;color:#4a5765;border-left:6px solid #c9a24a;padding:6px 0 6px 24px}
+.right{width:640px;display:flex;flex-direction:column;align-items:center}
+.card{width:640px;background:#fff;border-radius:36px;box-shadow:0 18px 50px rgba(21,50,74,.18);padding:46px 46px 38px;display:flex;flex-direction:column;align-items:center}
+#qr{width:500px;height:500px}
+#qr svg{width:100%;height:100%;display:block}
+.app{display:flex;align-items:center;gap:20px;margin-top:34px}
+.ico{width:88px;height:88px;border-radius:22px;background:linear-gradient(150deg,#1f5f8b,#2f8fb5 60%,#7cc4d8);display:flex;align-items:center;justify-content:center}
+.ico svg{width:52px;height:52px}
+.app b{font-size:38px;display:block;color:#15324a}
+.app span{font-size:24px;color:#5b6876}
+.sign{margin-top:26px;font-size:28px;color:#4a5765;letter-spacing:.1em}
+/* 縦長（スマホ）レイアウト：1080×2160 */
+#stage.pt{width:1080px;height:2160px}
+#stage.pt .band{height:170px;padding:0 64px;gap:22px}
+#stage.pt .band img{width:96px;height:96px}
+#stage.pt .band .sc{font-size:40px}
+#stage.pt .band .sub{display:none}
+#stage.pt .main{left:64px;right:64px;top:230px;bottom:64px;flex-direction:column;gap:46px}
+#stage.pt .left{flex:none;order:2}
+#stage.pt .right{order:1;width:auto}
+#stage.pt h1{font-size:66px;white-space:normal;margin-bottom:22px}
+#stage.pt .lead{font-size:36px;margin-bottom:40px}
+#stage.pt .step{font-size:42px}
+#stage.pt .note{margin-top:46px;font-size:28px}
+#stage.pt .card{width:952px;padding:56px 56px 46px}
+#stage.pt #qr{width:640px;height:640px}
+#stage.pt .app b{font-size:44px}
+#stage.pt .ico{width:100px;height:100px}
+#stage.pt .sign{display:none}
+.pb{display:none}#stage.pt .pb{display:inline}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="band"><img src="../assets/crest.jpg" alt=""><div class="sc">照里高等学校　演劇部</div><div class="sub">部室の片付けについて</div></div>
+  <div class="main">
+    <div class="left">
+      <h1>片付けの前に、<br>引き継ぎ資料を<br class="pb">確認してください</h1>
+      <div class="lead">歴代の部員が残した資料は、<br>学校のアプリ<b>「部活アーカイブ」</b>にまとまっています。</div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div>スマートフォンのカメラでQRを読み取る</div>
+        <div class="step"><div class="n">2</div>「入手」→「開く」</div>
+        <div class="step"><div class="n">3</div>「演劇部」の引き継ぎ資料を開く</div>
+      </div>
+      <div class="note">LINEなどのQRリーダーではなく、標準のカメラで読み取ってください。<br>Safari または Chrome で開きます。音が出ることがあります。</div>
+    </div>
+    <div class="right">
+      <div class="card">
+        <div id="qr"></div>
+        <div class="app"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 4l8 3.5-8 3.5z"/><path d="M6 9v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V9"/><path d="M20 7.5v5"/></svg></div><div><b>照里高校 部活アーカイブ</b><span>照里高等学校 公式</span></div></div>
+      </div>
+      <div class="sign">演劇部顧問</div>
+    </div>
+  </div>
+</div>
+<script src="../assets/qrcode.js"></script>
+<script>
+// QRの行き先：?url= で変えられる。指定がなければ公開先（GitHub Pages）
+const P=new URLSearchParams(location.search);
+const url=P.get('url')||'https://eisuke-hayashi-0528.github.io/anomaku-sp/';
+const q=qrcode(0,'M');q.addData(url);q.make();
+document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true});
+function fit(){const st=document.getElementById('stage'),pt=innerHeight>innerWidth;st.classList.toggle('pt',pt);const W=pt?1080:1920,H=pt?2160:1080;const s=Math.min(innerWidth/W,innerHeight/H);st.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+// クリックで全画面
+document.addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})});
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>照里高校 演劇部 / コトノハ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#ece4d8;--card:#fffdfa;--ink:#1f232b;--muted:#857a6e;--line:#ece3d6;--amber:#d97a32;--rose:#df5570;--rt:#2f9e6b;
+ --g:linear-gradient(115deg,#2c3168 0%,#5b3f7e 48%,#a95f6e 74%,#e0864f 100%);--gb:linear-gradient(120deg,#2c3168,#7a4f86 55%,#c97a63);--accent:#a95f6e;--tabon:#2c3168}
+body.dama{--g:linear-gradient(115deg,#4a90e2 0%,#7fabdf 42%,#d9c6b4 74%,#f8dcbb 100%);--gb:linear-gradient(120deg,#4a90e2,#7fabdf 55%,#f0cfa8);--accent:#4a90e2;--tabon:#24507f}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.app{max-width:600px;margin:0 auto;background:var(--card);min-height:100vh;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+@media(max-width:600px){.app{border-left:none;border-right:none}}
+/* 一覧 */
+.hdr{position:relative;padding:calc(env(safe-area-inset-top) + 26px) 24px 30px;background:var(--g);overflow:hidden}
+.hdr::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 130% at 82% 18%,rgba(255,255,255,.20),transparent 58%)}
+.hdr>div{position:relative}
+.brand{font-size:13px;font-weight:800;letter-spacing:.02em;color:rgba(255,255,255,.82)}
+.hdr h1{margin:6px 0 0;font-size:29px;font-weight:800;letter-spacing:.01em;color:#fff;line-height:1.25}
+.hdr .sub{margin-top:7px;font-size:14px;color:rgba(255,255,255,.78)}
+.ltabs{display:flex;border-bottom:1px solid var(--line)}
+.ltab{flex:1;padding:14px 8px;border:none;background:transparent;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:.02em;color:#a79c8d;border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:7px}
+.ltab.on{color:var(--tabon);border-bottom-color:var(--accent)}
+.beta{font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--accent);border-radius:999px;padding:2px 7px;line-height:1.5}
+.sbox{padding:18px 20px 16px;border-bottom:1px solid var(--line);background:#fffaf2}
+.slabel{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:#8b7f6e;margin-bottom:8px}
+.sfield{display:flex;align-items:center;gap:10px;border:1px solid #ded3c1;border-radius:999px;background:#fff;padding:0 16px}
+.sfield .ic{flex:0 0 auto;color:#b9ab98;display:flex;align-items:center}
+.sfield input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:16px;padding:12px 0;color:var(--ink)}
+.sfield:focus-within{border-color:var(--accent)}
+.sgo{border:none;background:var(--ink);color:#fff;border-radius:999px;font-family:inherit;font-weight:700;font-size:13px;padding:7px 14px;white-space:nowrap}
+.srow{display:flex;gap:10px;align-items:center;margin-top:12px}
+.srow .sfield{flex:1}
+.snote{margin-top:9px;font-size:12px;line-height:1.6;color:#a79c8d}
+.kt-row{display:flex;align-items:center;gap:15px;width:100%;padding:16px 20px;border-bottom:1px solid var(--line);text-align:left;color:inherit}
+.kt-row:active{background:#f3ebdd}
+.kt-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e6ddcf;box-shadow:0 1px 3px rgba(67,56,48,.14)}
+.kt-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.kt-name{font-size:16px;font-weight:800;letter-spacing:.01em;line-height:1.35}
+.kt-handle{font-size:13.5px;color:#9aa0a8;margin-top:2px}
+.kt-bio{font-size:13px;color:#7d8590;margin-top:4px;line-height:1.5}
+.kt-chev{flex:0 0 auto;color:#c9bfae;display:flex;align-items:center}
+.secl{padding:14px 20px 6px;font-size:12.5px;font-weight:800;color:#8b7f6e;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+.msg{padding:44px 24px;text-align:center;color:#a79c8d}
+.msg .t{font-size:15px;font-weight:800;color:#8b7f6e}
+.msg .d{margin-top:8px;font-size:13px;line-height:1.7}
+.wall{margin:0;padding:22px 20px;text-align:center;border-bottom:1px solid var(--line);background:#faf5ec;color:#8b7f6e;font-size:13.5px;font-weight:700;line-height:1.7}
+.foot{padding:28px 16px 46px;text-align:center;color:#a79c8d;font-size:12.5px}
+.foot .logo{font-weight:800;letter-spacing:.16em;color:#b9ab98;font-size:13px}
+/* プロフィール */
+.topbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:18px;padding:6px 16px;padding-top:calc(env(safe-area-inset-top) + 6px);min-height:54px;background:rgba(255,253,250,.86);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.bk{color:var(--ink);display:flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%}
+.tb-name{font-weight:800;font-size:18px;letter-spacing:.01em}
+.tb-sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+.banner{height:150px;background:var(--gb);position:relative}
+.banner::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 78% 20%,rgba(255,255,255,.22),transparent 60%)}
+.prof{position:relative;z-index:2;padding:0 16px 12px}
+.prow{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;margin-top:-44px}
+.avatar{width:88px;height:88px;border-radius:50%;border:4px solid var(--card);object-fit:cover;background:#ddd;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.follow{margin-bottom:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:14.5px;padding:8px 18px;border-radius:999px;font-family:inherit}
+.follow.off{background:transparent;color:var(--ink)}
+.name{font-size:21px;font-weight:800;margin-top:10px;letter-spacing:.01em}
+.handle{color:var(--muted);font-size:15px;margin-top:1px}
+.bio{font-size:15px;margin-top:11px;color:#33373f}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:14px;margin-top:11px;align-items:center}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.counts{display:flex;gap:18px;font-size:14px;margin-top:11px;color:var(--muted)}
+.counts b{color:var(--ink);font-weight:700;margin-right:3px}
+.ptabs{display:flex;border-bottom:1px solid var(--line);margin-top:4px}
+.ptabs span{flex:1;text-align:center;padding:15px 0;font-size:14.5px;font-weight:600;color:var(--muted);position:relative}
+.ptabs .on{color:var(--ink);font-weight:800}
+.ptabs .on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:46px;height:4px;border-radius:4px;background:var(--amber)}
+.post{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.pav{flex:0 0 auto;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#ddd}
+.pbody{flex:1;min-width:0}
+.phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;font-size:14.5px;line-height:1.3}
+.pn{font-weight:800;color:var(--ink)}
+.ph,.pd,.dotsep{color:var(--muted)}
+.ptext{font-size:15.5px;line-height:1.62;margin-top:3px;white-space:pre-wrap;word-break:break-word;color:#22262e}
+.pimg{margin-top:11px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#efe5d6;display:block}
+.pimg img{display:block;width:100%;height:auto}
+.acts{display:flex;justify-content:space-between;max-width:330px;margin-top:11px;color:var(--muted)}
+.act{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.act i{font-style:normal}
+/* Webページ */
+.web{padding:22px 20px 30px;font-size:15px;line-height:1.85;white-space:pre-wrap}
+.web h2{font-size:20px;margin-bottom:12px;line-height:1.4}
+.web a{color:#2f6fb5}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="root"></div>
+<script src="../data.js"></script>
+<script>
+(function(){
+const P=new URLSearchParams(location.search);
+let world="before";
+try{if(localStorage.getItem("anomaku_world")==="after")world="after"}catch(e){}
+if(P.get("w")==="after")world="after";
+const LIMIT=P.get("limit")||"";          // アプリ内（2018年）表示のときだけ指定される
+const INAPP=P.get("inapp")==="1";
+if(!INAPP){try{localStorage.setItem("anomaku_k_opened",String(Date.now()))}catch(e){}}
+const DAMA=world==="after";               // 改変後はコトダマ
+if(DAMA)document.body.classList.add("dama");
+const BRAND=DAMA?"コトダマ":"コトノハ";
+document.title="照里高校 演劇部 / "+BRAND;
+const A=window.ACCOUNTS, POSTS=window.POSTS, ALL=Object.keys(A);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const keep={};["w","limit","inapp"].forEach(k=>{if(P.get(k))keep[k]=P.get(k)});
+const link=q=>"?"+new URLSearchParams(Object.assign({},keep,q)).toString();
+const SVG={
+ chev:'<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M9 5.5 15.5 12 9 18.5l-1.4-1.4L12.7 12 7.6 6.9z"/></svg>',
+ back:'<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 4.5 8 12l7.5 7.5 1.4-1.4L10.8 12l6.1-6.1z"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.32l5.39 5.39 1.42-1.42-5.39-5.39A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>',
+ r:'<svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M1.75 12.04C1.75 6.49 6.5 2.5 12 2.5s10.25 3.99 10.25 9.54c0 5.55-4.75 9.54-10.25 9.54-1.27 0-2.5-.2-3.64-.58l-4.2 1.94c-.36.17-.78-.1-.78-.5v-3.2A8.9 8.9 0 0 1 1.75 12.04Z"/></svg>',
+ rt:'<svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M4.5 3.88l4 4-1.42 1.42-1.58-1.6V14.5a3 3 0 0 0 3 3h3v2H8.5a5 5 0 0 1-5-5V7.7L1.92 9.3.5 7.88l4-4Zm15 5.62v6.8a5 5 0 0 1-5 5h-3v-2h3a3 3 0 0 0 3-3V9.7l-1.58 1.6-1.42-1.42 4-4 4 4-1.42 1.42-1.58-1.6Z"/></svg>',
+ l:'<svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 21.6l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.78L12 21.6Z"/></svg>',
+ s:'<svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 2.5l5 5-1.4 1.4L13 6.3V15h-2V6.3L8.4 8.9 7 7.5l5-5ZM5 11h2v8h10v-8h2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8Z"/></svg>'
+};
+function allPosts(h){const p=POSTS[h];if(!p)return[];const aft=world==="after";
+  const base=aft&&p.commonAfter&&p.commonAfter.length?p.commonAfter:p.common;
+  return base.concat(aft?p.after:p.before).slice().sort((a,b)=>a[0]<b[0]?1:-1)}
+function visPosts(h){return allPosts(h).filter(p=>!LIMIT||p[0]<=LIMIT)}
+function hasNewer(h){return !!LIMIT&&allPosts(h).some(p=>p[0]>LIMIT)}
+const avSrc=h=>"../assets/"+A[h].av;
+const handle=h=>A[h].handle||("@"+h);
+const stats=h=>(A[h].stats&&(A[h].stats[world]||A[h].stats.before))||["0","0"];
+function fmt(d){const p=d.split("-");return p.join(".")}
+function jp(d){const p=d.split("-");return `${p[0]}年${+p[1]}月${p[2]?+p[2]+"日":""}`}
+function postHTML(h,p){
+  const a=A[h];const sn=a.name.split("｜")[0];
+  return `<article class="post"><a href="${link({u:h})}"><img class="pav" src="${avSrc(h)}" alt=""></a><div class="pbody">
+  <div class="phead"><a class="pn" href="${link({u:h})}">${esc(sn)}</a><span class="ph">${esc(handle(h))}</span><span class="dotsep">·</span><span class="pd">${fmt(p[0])}</span></div>
+  <div class="ptext">${esc(p[1])}</div>${p[2]?`<div class="pimg"><img src="../assets/${p[2]}" alt="" loading="lazy"></div>`:""}
+  <div class="acts"><span class="act">${SVG.r}<i></i></span><span class="act">${SVG.rt}<i>${esc(p[4]||"")}</i></span><span class="act">${SVG.l}<i>${esc(p[3]||"")}</i></span><span class="act">${SVG.s}</span></div></div></article>`}
+function rowHTML(h,bio){const a=A[h];
+  return `<a class="kt-row" href="${link({u:h})}"><img class="kt-av" src="${avSrc(h)}" alt=""><span class="kt-txt"><span class="kt-name">${esc(a.name)}</span><span class="kt-handle">${esc(handle(h))}</span>${bio&&a.bio?`<span class="kt-bio">${esc(a.bio)}</span>`:""}</span><span class="kt-chev">${SVG.chev}</span></a>`}
+const wallHTML=()=>`<div class="wall">${jp(LIMIT)}より先の投稿はありません</div>`;
+const foot=`<footer class="foot"><div class="logo">${BRAND}</div><div style="margin-top:6px">© ${DAMA?"2017 KOTODAMA":"2015 KOTONOHA"}</div></footer>`;
+function listPage(tab){
+  const q=P.get("q")||"",d=P.get("d")||"";
+  let h=`<header class="hdr"><div><div class="brand">${BRAND}</div><h1>照里高校 演劇部</h1><div class="sub">メンバーのプロフィール</div></div></header>
+  <div class="ltabs"><a class="ltab ${tab==="list"?"on":""}" href="${link({})}">メンバー</a>${INAPP&&LIMIT?"":`<a class="ltab ${tab==="search"?"on":""}" href="${link({s:"1"})}"><span>検索</span><span class="beta">ベータ版</span></a>`}</div>`;
+  if(tab==="list")return h+window.MEMBER_ORDER.map(x=>rowHTML(x,false)).join("")+foot;
+  h+=`<div class="sbox"><form id="sf"><label class="slabel" for="q">キーワード・ユーザーIDで検索</label><div class="sfield"><span class="ic">${SVG.search}</span><input id="q" name="q" placeholder="キーワード／@ユーザーID" autocomplete="off" spellcheck="false" value="${esc(q)}"><button class="sgo">検索</button></div></form>
+  <form id="df"><div class="srow"><label class="slabel" style="margin:0;white-space:nowrap" for="dd">日付で探す</label><div class="sfield"><input id="dd" type="date" name="d" value="${esc(d||"2018-10-21")}" min="2014-01-01" max="2026-12-31"><button class="sgo">表示</button></div></div></form>
+  <div class="snote">ID（@から始まる文字列）でアカウントを、言葉や日付で投稿を探せます。ベータ版のため、一部のアカウントは一覧に表示されません。</div></div>`;
+  if(d){
+    if(LIMIT&&d>LIMIT){window.__wall=true;return h+`<div class="secl">${d.replace(/-/g,"/")} の投稿</div>`+wallHTML()+foot}
+    const hits=[];ALL.forEach(x=>visPosts(x).forEach(p=>{if(p[0]===d)hits.push([x,p])}));
+    return h+`<div class="secl">${d.replace(/-/g,"/")} の投稿：${hits.length}件</div>`+(hits.map(x=>postHTML(x[0],x[1])).join("")||`<div class="msg"><div class="t">この日の投稿はありません</div></div>`)+foot}
+  if(q){const k=q.trim().replace(/^@+/,"").toLowerCase();
+    const acc=ALL.filter(x=>x.toLowerCase()===k||handle(x).replace(/^@/,"").toLowerCase()===k||(!q.startsWith("@")&&A[x].name.includes(q.trim())));
+    const hits=[];if(!q.trim().startsWith("@"))ALL.forEach(x=>visPosts(x).forEach(p=>{if(p[1].includes(q.trim()))hits.push([x,p])}));
+    const web=(!q.trim().startsWith("@")&&/灯火堂|とうかどう|トウカドウ/.test(q))?`<div class="secl">Webサイト</div><a class="kt-row" href="${link({p:"tomoshibido"})}"><span class="kt-av" style="display:flex;align-items:center;justify-content:center;font-size:24px">🪑</span><span class="kt-txt"><span class="kt-name">灯火堂 ― 舞台美術・小道具の工房</span><span class="kt-handle">tomoshibido.example</span></span><span class="kt-chev">${SVG.chev}</span></a>`:"";
+    return h+web+(acc.length?`<div class="secl">アカウント</div>`+acc.map(x=>rowHTML(x,true)).join(""):"")+
+      (q.trim().startsWith("@")?(acc.length?"":`<div class="msg"><div class="t">該当するアカウントが見つかりません</div><div class="d">IDが正しいかご確認ください。</div></div>`)
+      :`<div class="secl">「${esc(q)}」を含む投稿：${hits.length}件</div>`+hits.map(x=>postHTML(x[0],x[1])).join(""))+foot}
+  return h+`<div class="msg"><div class="d">検索したいキーワードやIDを入力してください。</div></div>`+foot;
+}
+function profilePage(h){const a=A[h];const ps=visPosts(h);const st=stats(h);const sn=a.name.split("｜")[0];
+  if(hasNewer(h))window.__wall=true;
+  return `<header class="topbar"><a class="bk" href="${link({})}" aria-label="戻る">${SVG.back}</a><div><div class="tb-name">${esc(sn)}</div><div class="tb-sub">${ps.length}件のポスト</div></div></header>
+  <div class="banner"></div><div class="prof"><div class="prow"><img class="avatar" src="${avSrc(h)}" alt=""><button class="follow${a.notMember?" off":""}">${a.notMember?"フォロー":"フォロー中"}</button></div>
+  <div class="name">${esc(a.name)}</div><div class="handle">${esc(handle(h))}</div><div class="bio">${esc(a.bio)}</div>
+  <div class="meta"><span>${a.notMember?"":"所属："}${esc(a.place||"")}</span><span>${esc(a.since)}利用開始</span></div>
+  <div class="counts"><span><b>${st[0]}</b>フォロー</span><span><b>${st[1]}</b>フォロワー</span></div></div>
+  <div class="ptabs"><span class="on">ポスト</span><span>返信</span><span>メディア</span></div>
+  ${hasNewer(h)&&!INAPP?wallHTML():""}${ps.map(p=>postHTML(h,p)).join("")}${foot}`}
+function webPage(p){
+  const top=`<header class="topbar"><a class="bk" href="${link({})}" aria-label="戻る">${SVG.back}</a><div><div class="tb-name">${p==="club"?"照里高校 演劇部":"灯火堂"}</div></div></header>`;
+  if(p==="tomoshibido")return top+`<div class="web"><h2>灯火堂 ― 舞台美術・小道具の工房</h2>舞台の小道具・大道具・家具の製作と貸出をしています。プロ・アマ問わずご利用いただけます。\n\n■ 学生団体の皆さまへ\n学生演劇団体には、道具を無償でお貸ししています。下の貸出カタログをご覧のうえ、お問い合わせください。\n\n主宰：三代 修二\n主宰のSNS：@san_ni_shori</div>
+  <div style="padding:0 20px 10px"><div style="font-weight:800;margin-bottom:8px">貸出カタログ</div><img src="../assets/catalog.jpg" alt="灯火堂 無償貸出カタログ" style="width:100%;border-radius:12px;display:block"><div style="display:flex;align-items:center;gap:12px;margin-top:12px;background:#faf5ec;border-radius:12px;padding:12px"><img src="../print/qr-CATA.png" alt="" style="width:96px;height:auto;background:#fff"><div style="font-size:12.5px;color:#8b7f6e;line-height:1.7">このカタログは、QRコードから写真として保存できます。</div></div></div>`+foot;
+  return top+`<div class="web"><h2>照里高校 演劇部</h2>${world==="after"?"創立1988年。全国大会優勝2回（2001年・2017年）。\n\n部員募集中！ 演劇って楽しい、を一緒に。":"照里高校演劇部は、部員不在のため2025年度をもって活動を終了しました。\n38年間、応援してくださった皆さまに心より感謝申し上げます。"}</div>`+foot;
+}
+let html,route={};
+if(P.get("u")&&A[P.get("u")]){html=profilePage(P.get("u"));route={u:P.get("u")}}
+else if(P.get("p")){html=webPage(P.get("p"));route={p:P.get("p")}}
+else if(P.get("q")||P.get("d")||P.get("s")){html=listPage("search");route=P.get("d")?{d:P.get("d")}:P.get("q")?{q:P.get("q")}:{}}
+else html=listPage("list");
+document.getElementById("root").innerHTML=html;
+const sf=document.getElementById("sf");if(sf)sf.onsubmit=e=>{e.preventDefault();const v=document.getElementById("q").value.trim();if(!v)return;
+  const m=v.replace(/[年月\.\-]/g,"/").replace(/日$/,"").match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+  location.search=m?link({d:`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`}):link({q:v})};
+const df=document.getElementById("df");if(df)df.onsubmit=e=>{e.preventDefault();const v=document.getElementById("dd").value;if(v)location.search=link({d:v})};
+if(INAPP){try{parent.postMessage({kt:"route",route,wall:!!window.__wall},"*")}catch(e){}}
+})();
+</script>
+</body>
+</html>

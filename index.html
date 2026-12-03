@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>演劇日誌</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#eef3f8;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+select{font:inherit}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:#0b0f16;display:flex;flex-direction:column;overflow:hidden}
+#app.shake{animation:dcshake .6s ease}
+@keyframes dcfadein{from{opacity:0}to{opacity:1}}
+@keyframes dcflash{0%{opacity:.85}100%{opacity:0}}
+@keyframes dcripple{0%{opacity:.75;transform:scale(.15)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes dcglowslow{0%{opacity:0}42%{opacity:1}62%{opacity:1}100%{opacity:0}}
+@keyframes dcbootbg{0%{background:#160f1c}45%{background:#e6cfd8}70%{background:#f8f3f5;opacity:1}100%{background:#f8f3f5;opacity:0}}
+@keyframes dcbootlight{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1)}70%{opacity:.85;transform:scale(6)}100%{opacity:0;transform:scale(8)}}
+@keyframes dcscan{0%{top:6%}50%{top:90%}100%{top:6%}}
+/* ステータス・ヘッダー */
+#status{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 5px) 16px 3px;font-size:12px;font-weight:600;color:#e8eef5;background:#070a10}
+#hdr{display:flex;gap:6px;align-items:center;padding:7px 10px;background:#070a10;border-bottom:1px solid rgba(255,255,255,.08)}
+#objBtn{flex:1;min-width:0;text-align:left;font-size:12.5px;line-height:1.4;color:#f5d78a;background:rgba(245,215,138,.08);border:1px solid rgba(245,215,138,.25)!important;border-radius:9px;padding:6px 10px}
+.hb{font-size:12px;padding:7px 9px;border-radius:9px;background:#1a2433;color:#d6e0ec;white-space:nowrap}
+.hb.hint{background:#4a3712;color:#f5d78a}
+#objInfo{position:absolute;left:10px;right:10px;top:4px;z-index:45;background:#16202d;border:1px solid rgba(245,215,138,.35);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.75;white-space:pre-wrap;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#guideHint{position:absolute;right:8px;top:2px;z-index:44;display:none;background:#f5d78a;color:#2a2109;font-size:12px;font-weight:700;padding:8px 11px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#guideHint::before{content:"▲";position:absolute;right:18px;top:-11px;color:#f5d78a;font-size:12px}
+#screen{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.vhead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0c141d;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700;font-size:15px}
+.backb{border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.05)!important;color:#c6d3e0;font-size:12px;border-radius:8px;padding:5px 10px;font-weight:400;white-space:nowrap}
+.vbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* 部活アーカイブ（2026年の学校アプリ） */
+#install,#archive{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;background:#f4f6f8;color:#1d2733;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+#install{background:#fff;align-items:stretch}
+.ist{padding:calc(env(safe-area-inset-top) + 26px) 22px 18px;border-bottom:1px solid #e6e9ee}
+.ist .row1{display:flex;gap:16px;align-items:center}
+.aico{width:92px;height:92px;border-radius:22px;background:linear-gradient(150deg,#1f5f8b,#2f8fb5 60%,#7cc4d8);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(31,95,139,.35);flex-shrink:0}
+.aico svg{width:52px;height:52px}
+.ist h1{font-size:20px;margin:0 0 4px;line-height:1.3}
+.ist .pub{font-size:13px;color:#6b7785}
+.getb{margin-top:10px;min-width:84px;height:32px;border-radius:999px;background:#0a7aff;color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px}
+.getb.ring{background:none;padding:0;min-width:32px}
+.ist .meta{display:flex;justify-content:space-around;margin-top:18px;font-size:11px;color:#8a95a3;text-align:center}
+.ist .meta b{display:block;font-size:15px;color:#3b4654}
+.isd{padding:16px 22px;font-size:14px;line-height:1.8;color:#3b4654}
+.isd h2{font-size:16px;margin:0 0 8px;color:#1d2733}
+.ishots{display:flex;gap:10px;overflow-x:auto;padding:0 22px 20px}
+.ishots div{flex:0 0 150px;height:270px;border-radius:16px;background:linear-gradient(#e9f2f8,#d5e6f1);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-size:12px;font-weight:700;color:#1f5f8b}
+.ahd{padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;background:linear-gradient(135deg,#1f5f8b,#2f8fb5);color:#fff}
+.ahd .s{font-size:11.5px;opacity:.85}
+.ahd .t{font-size:20px;font-weight:800;margin-top:2px}
+.abody{flex:1;overflow-y:auto;padding:14px 14px 30px}
+.anote{background:#fff;border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.7;color:#3b4654;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.alabel{font-size:12px;font-weight:700;color:#6b7785;margin:6px 4px 8px}
+.club{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:9px;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.club .ci{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.club .cn{flex:1;font-size:15px;font-weight:700}
+.club .cs{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.cs.on{background:#e3f4ea;color:#1f8a4c}.cs.off{background:#eceff3;color:#7b8794}
+.aback{font-size:13px;color:#fff;opacity:.9;margin-bottom:6px}
+.cdet{background:#fff;border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cdet h2{margin:0;font-size:20px}
+.cdet .yr{font-size:12.5px;color:#7b8794;margin-top:3px}
+.cdet .msg{margin-top:14px;font-size:14px;line-height:1.85;color:#3b4654;white-space:pre-wrap}
+.hand{margin-top:16px;border:1px solid #d9e2ea;border-radius:14px;padding:14px}
+.hand .h1{font-size:12px;color:#7b8794}
+.hand .h2{font-size:15px;font-weight:700;margin-top:2px}
+.hand button{margin-top:12px;width:100%;border-radius:12px;background:#1f5f8b;color:#fff;font-weight:700;font-size:15px;padding:13px}
+#launch{position:absolute;z-index:64;display:none;overflow:hidden;background:linear-gradient(150deg,#1f5f8b,#2f8fb5 60%,#7cc4d8);transition:all .42s cubic-bezier(.2,.8,.2,1)}
+#launch .lc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;opacity:0;transition:opacity .3s .25s}
+#launch.full .lc{opacity:1}
+#launch .lc svg{width:84px;height:84px}
+#launch .ln{font-size:20px;font-weight:800;margin-top:14px;letter-spacing:.04em}
+#launch .lsc{font-size:12.5px;opacity:.85;margin-top:4px}
+#launch .lsp{position:absolute;left:50%;margin-left:-13px;bottom:calc(70px + env(safe-area-inset-bottom));width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:lspin .8s linear infinite}
+#launch .lv{position:absolute;left:0;right:0;text-align:center;bottom:calc(36px + env(safe-area-inset-bottom));font-size:11px;opacity:.7}
+@keyframes lspin{to{transform:rotate(360deg)}}
+#install.leave{transition:transform .42s,opacity .42s;transform:scale(.92);opacity:.4}
+#archive.enter{animation:aenter .45s ease}
+@keyframes aenter{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#ialert{position:absolute;inset:0;z-index:66;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+#ialert .ab{width:270px;border-radius:14px;background:rgba(245,245,247,.97);color:#111;text-align:center;overflow:hidden;animation:aenter .25s ease}
+#ialert .at{font-size:16px;font-weight:700;padding:18px 16px 4px;line-height:1.4}
+#ialert .ad{font-size:13px;padding:0 16px 16px;line-height:1.5}
+#ialert .ar{display:flex;border-top:1px solid #d1d1d6}
+#ialert .ar button{flex:1;padding:11px;font-size:16px;color:#0a7aff}
+#ialert .ar button+button{border-left:1px solid #d1d1d6;font-weight:700}
+#glitch{position:absolute;inset:0;z-index:63;display:none;overflow:hidden;background:#000}
+#glitch .g1{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 4px);animation:gscan .12s steps(2) infinite}
+#glitch .g2{position:absolute;left:0;right:0;height:18%;background:linear-gradient(90deg,#ff2f6d,#2fe7ff);mix-blend-mode:screen;opacity:.55;animation:gbar .5s steps(5) infinite}
+#glitch .g3{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#9ff;font-size:14px;letter-spacing:.2em;animation:gtxt .2s steps(2) infinite}
+@keyframes gscan{50%{transform:translateY(2px)}}
+@keyframes gbar{0%{top:10%}25%{top:62%}50%{top:30%}75%{top:80%}100%{top:5%}}
+@keyframes gtxt{50%{transform:translate(3px,-2px);opacity:.6}}
+#archive.jitter{animation:dcshake .5s steps(4) 3;filter:hue-rotate(90deg) contrast(1.4)}
+/* ロック */
+#lock{position:absolute;inset:0;z-index:60;background:#000 url(assets/lockwall.jpg) center/cover;display:flex;flex-direction:column;align-items:center;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#lock::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.45))}
+#lock>*{position:relative}
+#lock .t{font-size:72px;font-weight:200;margin-top:18vh;letter-spacing:.02em}
+#lock .d{font-size:16px;margin-top:2px}
+#lockBtn{position:absolute;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;font-size:14px;color:#e6dcee;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)!important}
+#boot{position:absolute;inset:0;z-index:58;display:none;align-items:center;justify-content:center;animation:dcbootbg 2.4s ease forwards}
+#boot div{width:90px;height:90px;border-radius:50%;background:radial-gradient(#fff,rgba(255,255,255,0) 70%);animation:dcbootlight 2.4s ease forwards}
+/* ホーム */
+#home{background:linear-gradient(180deg,#2d2230 0%,#4a3038 55%,#6f454a 100%)}
+#home.after{background:linear-gradient(135deg,#4f9ce8 0%,#93bce4 48%,#f6d4ac 100%)}
+#appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 6px;padding:26px 14px 10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);position:relative}
+.app .ic{position:relative;width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.app .ic svg{width:32px;height:32px}
+.app.dim .ic::after{content:"";position:absolute;inset:0;border-radius:15px;background:rgba(10,10,20,.45)}
+.app .lockb{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#f5c544;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.app .badge{position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:#ff3b30;border:2px solid rgba(255,255,255,.9)}
+#homeActs{margin-top:auto;padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
+.actb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;padding:15px;font-size:15px;font-weight:700;color:#2b1e05;background:linear-gradient(160deg,#f0c25a,#d99b32);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:dcpulse 1.8s infinite}
+/* 写真 */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
+.ptile{position:relative;aspect-ratio:1;background:repeating-linear-gradient(45deg,#243444 0 12px,#1c2a38 12px 24px);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+.ptile img{width:100%;height:100%;object-fit:cover;display:block}
+.ptile .new{position:absolute;top:5px;left:5px;background:#e2574b;color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px}
+#pview,#fview{position:absolute;inset:0;z-index:48;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.pvbox{width:100%;max-height:100%;display:flex;flex-direction:column;background:#111a24;border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden}
+.pvimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#243444 0 12px,#1c2a38 12px 24px);font-size:60px;overflow:auto}
+.pvimg img{max-width:100%;max-height:72vh;display:block}
+.pvfoot{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pvlabel{font-size:13px;color:#c6d3e0;text-align:center}
+.pvbtns{display:flex;gap:10px}
+.pvbtns button{flex:1;padding:12px;border-radius:10px;font-size:14px;font-weight:700}
+.b-close{background:#26354a;color:#e8eef5}
+.b-ok{background:linear-gradient(160deg,#f0c25a,#d99b32);color:#2b1e05}
+/* ファイル（PDFビューア） */
+.frow{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;font-size:14px}
+.frow .fi{width:34px;height:42px;border-radius:4px;background:#fff;position:relative;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.frow .fi::after{content:"PDF";position:absolute;left:3px;right:3px;bottom:5px;background:#d93a2b;color:#fff;font-size:9px;font-weight:800;text-align:center;border-radius:2px;padding:1px 0}
+#fview{padding:0;background:#525659;justify-content:flex-start}
+.pdfbar{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#323639;color:#f1f1f1;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.pdfbar .nm{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pdfbar .pg{font-size:12px;color:#c8c8c8;background:#1f2224;border-radius:4px;padding:3px 8px}
+.pdfbar button{color:#8ab4f8;font-size:14px;font-weight:600}
+.pdfscroll{flex:1;width:100%;overflow:auto;padding:18px 14px 30px;display:flex;justify-content:center}
+.page{width:100%;max-width:420px;aspect-ratio:1/1.414;background:#fff;color:#1f2329;box-shadow:0 3px 14px rgba(0,0,0,.45);padding:9% 8%;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;position:relative}
+.page img{width:100%;display:block}
+.page.img{padding:0;aspect-ratio:auto}
+.cv-title{text-align:center;font-size:21px;font-weight:700;letter-spacing:.3em;margin:6% 0 9%}
+.cv-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.cv-tbl th,.cv-tbl td{border:1px solid #333;padding:12px 10px;text-align:left;vertical-align:middle}
+.cv-tbl th{width:30%;background:#f2f2f2;font-weight:600;white-space:nowrap}
+.cv-name{cursor:pointer;border-radius:4px;padding:3px 6px;margin:-3px -6px;transition:background .3s}
+.cv-name.glow{animation:nameglow 1.6s ease-in-out infinite}
+.cv-name.hl{background:#f5d78a;animation:none}
+@keyframes nameglow{0%,100%{background:rgba(245,215,138,.12);box-shadow:0 0 0 0 rgba(245,190,80,.0)}50%{background:rgba(245,215,138,.55);box-shadow:0 0 14px 2px rgba(245,190,80,.55)}}
+.cv-foot{position:absolute;left:8%;right:8%;bottom:6%;font-size:11px;color:#777;display:flex;justify-content:space-between}
+.sc-a{text-align:center;font-size:12.5px;color:#555;margin-top:24%}
+.sc-b{text-align:center;font-size:26px;font-weight:700;margin:9% 0 7%;letter-spacing:.06em}
+.sc-c{text-align:center;font-size:14px}
+.sc-d{text-align:center;font-size:12px;color:#666;margin-top:30%}
+/* SNS */
+#snsbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f6f1ea;color:#333;border-bottom:1px solid #e3d9ca}
+#snsbar .backb{border-color:#d8ccbb!important;background:#fff!important;color:#4b4036}
+#snsUrl{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e3d9ca;border-radius:999px;padding:6px 12px;font-size:12px;color:#857a6e;overflow:hidden;white-space:nowrap}
+#snsUrl span{overflow:hidden;text-overflow:ellipsis;-webkit-user-select:text;user-select:text}
+#snsbar.guide #snsCopy{animation:dcpulse 1.4s infinite;background:#d99b32;color:#2b1e05}
+#snsCopy{font-size:12px;font-weight:700;color:#fff;background:#2c3168;border-radius:999px;padding:7px 12px;white-space:nowrap}
+#snsMenuBtn{font-size:20px;color:#4b4036;padding:0 6px;line-height:1}
+#snsMenu{position:absolute;right:8px;top:48px;background:#fff;color:#222;border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.35);display:none;z-index:6;min-width:220px;overflow:hidden}
+#snsMenu button{display:block;width:100%;text-align:left;padding:13px 15px;border-bottom:1px solid #eee;font-size:14px;color:#222}
+#snsFrame{flex:1;border:0;width:100%;background:#ece4d8}
+#snsQr{position:absolute;right:0;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;background:rgba(255,255,255,.97);border-radius:12px 0 0 12px;box-shadow:-4px 4px 16px rgba(0,0,0,.3);color:#1b2a4e;font-size:11px;font-weight:700;text-align:center;line-height:1.4}
+/* カメラ */
+#camera{background:#000}
+#camWrap{flex:1;position:relative;overflow:hidden;background:#000}
+#camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cc{position:absolute;width:44px;height:44px;border:3px solid #f5d78a}
+.cc.a{left:14%;top:22%;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.cc.b{right:14%;top:22%;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.cc.c{left:14%;bottom:30%;border-right:0;border-top:0;border-radius:0 0 0 8px}.cc.d{right:14%;bottom:30%;border-left:0;border-top:0;border-radius:0 0 8px 0}
+#camScan{position:absolute;left:16%;right:16%;height:2px;background:linear-gradient(90deg,transparent,#f5d78a,transparent);animation:dcscan 2.6s ease-in-out infinite;display:none}
+#camMsg{position:absolute;left:0;right:0;bottom:18%;text-align:center;font-size:14px;color:#fff;text-shadow:0 1px 4px #000;padding:0 20px;line-height:1.7}
+#camStart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(245,215,138,.95);color:#2a2109;font-weight:700;font-size:16px;border-radius:14px;padding:16px 22px;line-height:1.6;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#camStart span{display:block;font-size:11.5px;font-weight:400}
+#camFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#camFlash.on{animation:dcflash .26s ease}
+#camCenter{position:absolute;left:35%;right:35%;top:40%;bottom:45%}
+#camBottom{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#0c141d;display:flex;flex-direction:column;gap:8px}
+#camBottom .note{font-size:11.5px;color:#8fa8c2;line-height:1.6}
+.qrrow{display:flex;gap:8px}
+.qrrow input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:#172230;color:#e8eef5;font-size:16px;padding:10px 12px;outline:none}
+.qrrow button{border-radius:10px;background:#3d6b9e;color:#fff;font-weight:700;padding:0 16px}
+/* 電卓 */
+#calc{background:#14161c}
+#calcDisp{padding:30px 22px 16px;text-align:right;font-size:56px;font-weight:300;color:#fff;overflow:hidden;white-space:nowrap;margin-top:auto}
+#calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 14px calc(18px + env(safe-area-inset-bottom))}
+#calcKeys button{height:66px;border-radius:33px;font-size:24px;background:#2b2d36;color:#f4f6fa}
+#calcKeys button.fn{background:#a5a5a5;color:#111}
+#calcKeys button.op{background:#ff9f0a;color:#fff}
+#calcKeys button.z{grid-column:span 2;text-align:left;padding-left:26px}
+/* 字幕（独白） */
+#subBg{position:absolute;inset:0;z-index:55;display:none}
+#sub{position:absolute;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:56;display:none;background:rgba(8,10,16,.94);border:1px solid rgba(245,215,138,.45);border-radius:14px;padding:16px 18px 30px;font-size:14.5px;line-height:1.85;white-space:pre-wrap;box-shadow:0 10px 34px rgba(0,0,0,.6)}
+#sub .more{position:absolute;right:14px;bottom:8px;font-size:11px;color:#f5d78a}
+#sub .red{color:#ff6b6b;font-weight:700}
+/* トースト・モーダル */
+#notice{position:absolute;left:10px;right:10px;top:8px;z-index:95;display:none;gap:10px;align-items:center;background:rgba(245,245,250,.96);color:#1d2733;border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.4;animation:ntc .35s ease-out}
+#notice img{width:36px;height:36px;border-radius:9px;object-fit:cover}
+#notice b{display:block;font-size:12px;color:#666}
+@keyframes ntc{from{transform:translateY(-120%)}to{transform:none}}
+#toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:rgba(12,12,20,.94);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 18px;font-size:13px;color:#eef3f8;max-width:86%;line-height:1.7;white-space:pre-wrap;display:none;animation:dcfadein .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center}
+.modalbg{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.modal{background:#16202d;border:1px solid rgba(255,255,255,.14);border-radius:16px;width:100%;max-height:92%;overflow-y:auto;padding:20px 18px}
+.mt{font-size:16.5px;font-weight:800;color:#f5d78a;margin-bottom:6px}
+.ms{font-size:12.5px;color:#a9b8c8;line-height:1.7;margin-bottom:12px}
+.mbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.mb{border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700}
+.mb.c{border:1px solid rgba(255,255,255,.22)!important;color:#c6d3e0}
+.mb.ok{background:linear-gradient(160deg,#f0c25a,#d99b32);color:#2b1e05}
+.dline{border-radius:12px;padding:12px 13px;margin-bottom:10px;font-size:14px;line-height:2.2;background:#192636}
+.dline.k{background:#241d10;border:1px solid rgba(245,215,138,.35)}
+.dline select,.mline select{max-width:100%;font-size:14px;border-radius:8px;border:1px solid #f5d78a;background:#0f1824;color:#f5d78a;padding:4px 6px;margin:0 2px}
+.dline .bad select{border-color:#ff6b6b;color:#ff9a8a}
+.dline .bad em{font-style:normal;font-size:11px;color:#ff6b6b;margin-left:2px}
+.dlook{background:#192636;border-radius:12px;padding:10px 13px;margin-bottom:12px;font-size:13.5px;line-height:1.9}
+.dwrong{background:rgba(226,87,75,.15);border:1px solid rgba(226,87,75,.5);color:#ffb4a8;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+.culg{display:grid;grid-template-columns:1.4fr 1fr 1fr;border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;font-size:13px}
+.culg>div,.culg>button{padding:11px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}
+.culg .h{background:#1f2d3e;font-weight:700;font-size:12px;color:#c6d3e0}
+.culg .n{text-align:left;padding-left:12px}
+.culg button{font-size:18px;color:#f5d78a}
+.culpick{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.culpick select,.pwin{font-size:16px;border-radius:8px;border:1px solid #f5d78a;background:#0f1824;color:#f5d78a;padding:7px 8px}
+.mline{font-size:14.5px;line-height:2.3;background:#192636;border-radius:12px;padding:12px 13px}
+.mline input{width:9em;font-size:16px;border-radius:8px;border:1px solid #f5d78a;background:#0f1824;color:#f5d78a;padding:4px 8px}
+.pwin{width:100%;text-align:center;letter-spacing:.5em;font-size:22px;padding:10px;margin-top:6px}
+.qopt{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:11px;background:#1f2d3e;margin-top:8px;font-size:14.5px}
+.hrow{border-radius:11px;background:#1b2838;padding:11px 13px;margin-top:8px}
+.hrow .ht{font-size:13px;font-weight:700;color:#f5d78a}
+.hrow .hx{font-size:13.5px;line-height:1.8;margin-top:5px;white-space:pre-wrap}
+.hrow button{margin-top:6px;font-size:13px;color:#8fc2ff}
+.hrow .hl{font-size:12px;color:#6d7d92;margin-top:4px}
+.hist{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);padding:10px 2px;font-size:13.5px;line-height:1.6}
+.hist div{flex:1}
+.hist button{font-size:12px;color:#8fc2ff;border:1px solid rgba(143,194,255,.4)!important;border-radius:8px;padding:4px 10px}
+.log{font-size:13px;line-height:1.7;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);white-space:pre-wrap}
+.log.me{text-align:right;color:#bcd3f5}.log.sys{text-align:center;color:#8698ad;font-size:12px}.log.th{color:#f0d9a8;font-style:italic}
+/* 新聞 */
+.news{background:#f7f3ea;color:#1b2a4e;border-radius:6px;padding:16px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.news .nh{display:flex;align-items:center;gap:10px;border-bottom:3px double #1b2a4e;padding-bottom:10px}
+.news .nh img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.news .nt{font-size:22px;font-weight:800;letter-spacing:.1em}
+.news .nsub{font-size:10.5px;color:#444}
+.news .nm{margin-left:auto;text-align:center;font-weight:800}
+.news .nm b{display:block;font-size:30px;line-height:1}
+.news .hl{font-size:19px;font-weight:800;line-height:1.5;margin:14px 0 10px}
+.news .bd{font-size:13.5px;line-height:2;text-align:justify}
+/* 暗転・ホワイトアウト・エフェクト */
+#reveal{position:absolute;inset:0;z-index:85;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;color:#eee;letter-spacing:.12em}
+#reveal .r1{font-size:16px;opacity:0;transition:opacity 1s}
+#reveal .r1 span{display:block;font-size:34px;margin-top:18px;color:#fff;letter-spacing:.22em;text-align:center}
+#reveal .r2{position:absolute;bottom:60px;font-size:12px;color:#888;opacity:0;transition:opacity 1s}
+#wo{position:absolute;inset:0;z-index:86;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#333;font-size:15px;letter-spacing:.08em;text-align:center;padding:20px}
+#wo div{opacity:0;transition:opacity .9s}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:84;display:none}
+#fxGold{background:radial-gradient(circle,rgba(255,214,120,.55),rgba(255,214,120,0) 70%);animation:dcflash .9s ease forwards}
+#fxRed{background:rgba(226,60,50,.28);animation:dcflash .7s ease forwards}
+#fxRipple{display:none;align-items:center;justify-content:center}
+#fxRipple div{width:70vmin;height:70vmin;border-radius:50%;border:3px solid rgba(200,180,255,.7);animation:dcripple .95s ease-out forwards}
+#fxWhiteSlow{background:#fff;animation:dcglowslow 5.9s ease forwards}
+/* クリア */
+#clear{position:absolute;inset:0;z-index:88;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0b0f16;padding:22px;text-align:center}
+#clear img{width:100%;max-width:420px;border-radius:10px}
+#clear .ct1{font-size:15px;line-height:1.9;margin-top:18px}
+#clear .ct2{font-size:12.5px;color:#a9b8c8;margin-top:8px;line-height:1.8}
+#clear .nx{margin-top:22px;border-radius:12px;background:linear-gradient(160deg,#f0c25a,#d99b32);color:#2b1e05;font-weight:700;padding:12px 30px;font-size:15px}
+/* 自分のブラウザ（デモ表示） */
+#realb{position:absolute;inset:0;z-index:95;background:#fff;display:none;flex-direction:column}
+#realb .tag{background:#2c3168;color:#fff;font-size:11px;text-align:center;padding:4px}
+#realb .rbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#e9e9ee;color:#222;font-size:12px}
+#realb .rbar span{flex:1;background:#fff;border-radius:8px;padding:7px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#realb .rbar button{color:#0a64d8;font-size:14px;font-weight:600}
+#realb iframe{flex:1;border:0;width:100%}
+/* memo (tablet版準拠) */
+@keyframes dcbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes dcdot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.mtab.guide{border:2px solid #f5d78a!important;color:#f5d78a!important;background:rgba(245,215,138,.14)!important;border-radius:8px;animation:dcpulse 1.4s infinite}
+.mhome.guide{border:2px solid #f5d78a!important;color:#f5d78a!important;background:rgba(245,215,138,.14)!important;animation:dcpulse 1.4s infinite}
+.dedTip{align-self:center;position:relative;background:#f5d78a;color:#2a2109;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:9px;margin-bottom:2px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.dedTip::after{content:"▼";position:absolute;left:50%;margin-left:-6px;bottom:-12px;color:#f5d78a;font-size:12px}
+@keyframes dcpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,112,.65)}50%{box-shadow:0 0 0 11px rgba(255,209,112,0)}}
+@keyframes dcshake{0%,100%{transform:translate(0,0)}10%{transform:translate(-9px,5px)}20%{transform:translate(8px,-6px)}30%{transform:translate(-7px,-4px)}40%{transform:translate(7px,5px)}50%{transform:translate(-6px,3px)}60%{transform:translate(5px,-4px)}70%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}90%{transform:translate(-2px,1px)}}
+#app.shake{animation:dcshake .6s ease}
+#memo{background:#101a25}
+.mbar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#0c141d;border-bottom:1px solid rgba(255,255,255,.08)}
+.mhome{border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.05)!important;color:#c6d3e0!important;font-size:12px;border-radius:8px;padding:5px 10px;white-space:nowrap;margin-right:4px}
+.mtab{position:relative;border-radius:9px;font-size:13px;padding:8px 12px;color:#e8eef5!important}
+.mtab.on{background:#29394b!important}
+.pdot{position:absolute;right:2px;top:4px;width:9px;height:9px;border-radius:50%;background:#e2574b;display:none}
+#memoBody{padding:14px 12px 10px;overflow-x:hidden}
+.mrow{display:flex;gap:9px;align-items:flex-end;margin:7px 0}
+.mrow.me{justify-content:flex-end;align-items:center;gap:8px}
+.face{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#3d6b9e;flex-shrink:0}
+.bub{max-width:64%;padding:10px 14px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
+.bub.soma{display:flex;flex-direction:column;gap:8px;background:#263544;color:#eef3f8;border-radius:4px 15px 15px 15px}
+.bub.diary{display:block;font-size:13.5px;line-height:1.75}
+.bub.me{display:flex;flex-direction:column;gap:6px;color:#fff;background:#3f6fae;border-radius:15px 4px 15px 15px}
+.bub.me.tgt{box-shadow:0 0 0 2px #e2574b,0 0 16px rgba(226,87,75,.5)}
+.mimg{width:100%;max-width:240px;border-radius:8px;display:block}
+.chip{background:rgba(255,255,255,.16);border-radius:9px;padding:8px 10px;font-size:12px;display:flex;align-items:center;gap:7px}
+.chip span:first-child{font-size:16px}
+.del{border:1px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.06)!important;color:#bccbdb!important;width:26px;height:26px;border-radius:50%;font-size:12px;flex-shrink:0;padding:0;line-height:1}
+.del.tgt{border:2px solid #e2574b!important;background:rgba(226,87,75,.22)!important;color:#ffd7d2!important;animation:dcpulse 1.4s infinite}
+.dcards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.dcard{display:flex;flex-direction:column}
+.dcard .mrow{margin:0}
+.ddate{text-align:center;font-size:11px;color:#8698ad;margin:4px 0 2px}
+.cdate{text-align:center;font-size:11px;color:#8698ad;margin:10px 0 2px}
+.msys{text-align:center;font-size:12px;color:#8698ad;margin:9px 20px;white-space:pre-wrap}
+.msysbox{border:1px solid #d9a441;background:rgba(217,164,65,.1);color:#f0d9a8;padding:11px 14px;border-radius:11px;font-size:13px;line-height:1.7;white-space:pre-wrap;margin:10px 12px}
+.dots{background:#263544;border-radius:4px 15px 15px 15px;padding:13px 16px;display:flex;gap:5px}
+.dots span{width:7px;height:7px;border-radius:50%;background:#b3c2d2;animation:dcdot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+#composer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);background:#0c141d}
+#composer:empty{display:none}
+.cprow{position:relative;display:flex;gap:9px;align-items:center}
+.rl{font-size:11.5px;color:#8fa8c2;margin-bottom:7px}
+.rbtn{display:block;width:100%;border-radius:12px;background:#3f6fae!important;color:#fff!important;font-size:14px;font-weight:600;text-align:left;padding:12px 16px;line-height:1.6;animation:dcpulse 1.8s infinite}
+.cin{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:#172230;color:#e8eef5;font-size:16px;padding:10px 12px;outline:none}
+.cin.guide{border:1.5px solid #f5d78a;box-shadow:0 0 0 3px rgba(245,215,138,.25);animation:dcpulse 1.6s infinite}
+.cin.gold{border-color:#d9a441}
+.cin.ro{color:#c6d3e0;font-size:13.5px}
+.guidebub{position:absolute;top:-30px;left:0;background:#f5d78a;color:#2a2109;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;animation:dcbounce 1.2s ease-in-out infinite;z-index:2}
+.csend{border-radius:10px;background:#3d6b9e!important;color:#fff!important;font-size:13.5px;font-weight:600;padding:10px 18px;white-space:nowrap}
+.csend.gold{background:#d9a441!important;color:#2b1e05!important;font-weight:700}
+.cname{font-size:12px;color:#f0d9a8;white-space:nowrap}
+.al{font-size:12px;color:#8fa8c2;margin-bottom:8px}
+.abtn{display:block;width:100%;border-radius:11px;background:#3f6fae!important;color:#fff!important;font-size:14px;font-weight:600;padding:13px;animation:dcpulse 1.8s infinite}
+.cdead{opacity:.45}.cdead .cin{background:#131e2a;border-color:rgba(255,255,255,.12);color:#6d7d92;font-size:13.5px}
+.cdead .csend{background:#283847!important;color:#6d7d92!important}
+/* private (手記) */
+#private{background:#211a12}
+.phead{display:flex;align-items:center;gap:10px;padding:10px 16px}
+.pback{border:1px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.06)!important;color:#d9cfba!important;font-size:12.5px;border-radius:8px;padding:5px 11px;white-space:nowrap}
+.ptitle{font-size:14.5px;font-weight:700;color:#e8dcc4;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+#privBody{padding:4px 14px 26px;display:flex;flex-direction:column;gap:14px}
+.pent{display:flex;flex-direction:column}
+.pdate{text-align:center;font-size:11px;color:#b09a6e;margin:4px 0 6px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.pent .face{background:#6b4e2e}
+.pbub{position:relative;background:linear-gradient(#2b2318,#271f15);border:1px solid #4a3d28;color:#e8dcc4;border-radius:4px 15px 15px 15px;padding:14px 16px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:13.5px;line-height:2;white-space:pre-wrap;max-width:82%}
+.pnew{position:absolute;top:-9px;right:-9px;background:#c14a38;color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:2px 7px;font-family:sans-serif}
+#privNext{display:none;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(33,26,18,0),#211a12 40%)}
+#privNext button{border-radius:12px;background:linear-gradient(160deg,#f0c25a,#d99b32);color:#2b1e05;font-size:14.5px;font-weight:700;padding:12px 28px;box-shadow:0 6px 18px rgba(217,155,50,.35);animation:dcpulse 1.8s infinite}
+/* tablet版モーダル */
+.modal.tm{padding:24px 22px;border-radius:16px}
+.modal.tm .tb{font-size:14px;line-height:1.9;color:#eef3f8;white-space:pre-wrap}
+.modal.tm .tbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.tcancel{border:1px solid rgba(255,255,255,.22)!important;border-radius:10px;color:#c6d3e0!important;font-size:13.5px;padding:10px 18px}
+.tyes{border-radius:10px;color:#fff!important;font-size:13.5px;font-weight:700;padding:10px 20px}
+.m-deltut{background:#231c2c;border-color:#7a6488}.m-deltut .tyes{background:#7a6488}
+.m-warn{background:#16222e;border-color:#d9a441}.m-warn .tyes{background:#c14a38}
+.m-warn2{background:#111b26;border-color:#c14a38}.m-warn2 .tb{font-size:14.5px;line-height:2.1}.m-warn2 .tyes{background:#c14a38;padding:10px 26px}
+.m-compose{background:#111b26;border-color:rgba(255,255,255,.2)}.m-compose .tyes{background:#3d6b9e;padding:10px 26px}
+.cmpl{font-size:13px;color:#8fa8c2;margin-bottom:10px}
+.cmpb{background:#1c2a3a;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.9;color:#eef3f8}
+.cmpa{background:rgba(255,255,255,.08);border-radius:10px;padding:9px 12px;margin-top:9px;font-size:12.5px;color:#d3dde9;display:flex;align-items:center;gap:8px}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="status"><span id="stDate">8/20</span><span id="stTime">18:30</span><span>📶 🔋</span></div>
+  <div id="hdr"><button id="objBtn"></button><button class="hb" id="logBtn">ログ</button><button class="hb" id="histBtn">履歴</button><button class="hb hint" id="hintBtn">ヒント</button></div>
+  <div id="screen">
+    <div id="objInfo"></div>
+    <div id="guideHint">分からなくなったら、ここからヒントが見れます</div>
+    <!-- ホーム -->
+    <div class="view on" id="home"><div id="appgrid"></div><div id="homeActs"></div></div>
+    <!-- 写真 -->
+    <div class="view" id="photos" style="background:#0b0f16"><div class="vhead"><button class="backb" data-home>‹ ホーム</button>写真</div><div class="vbody"><div class="pgrid" id="pgrid"></div></div></div>
+    <!-- ファイル -->
+    <div class="view" id="files" style="background:#0b0f16"><div class="vhead"><button class="backb" data-home>‹ ホーム</button>ファイル</div><div class="vbody" id="flist"></div></div>
+    <!-- メモ -->
+    <div class="view" id="memo">
+      <div class="mbar"><button class="mhome" data-home>‹ ホーム</button><button class="mtab on">演劇日記</button><button class="mtab" id="tabPriv">プライベート <span id="privLock">🔒</span><span class="pdot" id="privDot"></span></button></div>
+      <div class="vbody" id="memoBody"><div id="chat"></div><div class="mrow" id="typingRow" style="display:none"><img class="face" src="assets/soma-face.png" alt=""><div class="dots"><span></span><span></span><span></span></div></div></div>
+      <div id="composer"></div>
+    </div>
+    <div class="view" id="private">
+      <div class="phead"><button class="pback" id="privBack">‹ メモ</button><div class="ptitle">プライベート</div></div>
+      <div class="vbody" id="privScroll"><div id="privBody"></div></div>
+      <div id="privNext"><button id="privNextBtn">次へ進む</button></div>
+    </div>
+    <!-- SNS -->
+    <div class="view" id="sns" style="background:#ece4d8">
+      <div id="snsbar"><button class="backb" data-home>‹ ホーム</button><div id="snsUrl">🔒<span id="snsUrlT"></span></div><button id="snsCopy">コピー</button></div>
+      <iframe id="snsFrame" title="SNS"></iframe>
+    </div>
+    <!-- カメラ -->
+    <div class="view" id="camera">
+      <div class="vhead"><button class="backb" data-home>‹ ホーム</button>カメラ</div>
+      <div id="camWrap"><video id="camVideo" autoplay muted playsinline></video>
+        <div class="cc a"></div><div class="cc b"></div><div class="cc c"></div><div class="cc d"></div>
+        <div id="camScan"></div><div id="camMsg"></div><div id="camFlash"></div><div id="camCenter"></div>
+        <button id="camStart">📷 カメラを起動する<span>許可を求められたら「許可」を選択</span></button>
+      </div>
+      <div id="camBottom"></div>
+    </div>
+    <!-- 電卓 -->
+    <div class="view" id="calc"><div class="vhead"><button class="backb" data-home>‹ ホーム</button>電卓</div><div id="calcDisp">0</div><div id="calcKeys"></div></div>
+    <!-- オーバーレイ -->
+    <div id="pview"></div>
+    <div id="fview"></div>
+<div id="notice"><img src="assets/soma-face.png" alt=""><div><b>メモ</b>蒼真からメッセージが届きました</div></div>
+    <div class="modalbg" id="modalbg"><div class="modal" id="modal"></div></div>
+    <div id="subBg"></div><div id="sub"><div id="subT"></div><div class="more" id="subMore"></div></div>
+    <div id="toast"></div>
+  </div>
+  <div class="fx" id="fxGold"></div><div class="fx" id="fxRed"></div><div class="fx" id="fxRipple"><div></div></div><div class="fx" id="fxWhiteSlow"></div>
+  <div id="reveal"><div class="r1">犯人は———<span>三代蒼真</span></div><div class="r2">タップして続ける</div></div>
+  <div id="wo"></div>
+  <div id="clear"></div>
+  <div id="realb"><div class="tag">自分のブラウザ（Safari / Chrome）※デモ表示</div><div class="rbar"><span id="rUrl"></span><button id="rClose">閉じる</button></div><iframe id="rFrame"></iframe></div>
+  <div id="boot"><div></div></div>
+  <div id="install"></div>
+  <div id="archive"></div>
+  <div id="launch"><div class="lc"><div class="aico" style="width:110px;height:110px;border-radius:26px;box-shadow:0 8px 30px rgba(0,0,0,.25)">ARCHICO</div><div class="ln">部活アーカイブ</div><div class="lsc">照里高等学校</div></div><div class="lsp"></div><div class="lv">ver 2.4.1</div></div>
+  <div id="ialert"><div class="ab"><div class="at">“部活アーカイブ”は通知を送信します。よろしいですか？</div><div class="ad">通知方法は、テキスト、サウンド、アイコンバッジが利用できる可能性があります。</div><div class="ar"><button data-al="no">許可しない</button><button data-al="yes">許可</button></div></div></div>
+  <div id="glitch"><div class="g1"></div><div class="g2"></div><div class="g3" id="gtxt">CONNECTING…</div></div>
+  <div id="lock"><div class="t" id="lockTime">18:30</div><div class="d">8月20日 月曜日</div><button id="lockBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6dcee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0"></path></svg>タップして解除</button></div>
+</div>
+<script src="data.js"></script>
+<script src="assets/jsQR.js"></script>
+<script>
+(function(){
+"use strict";
+const C=window.CONFIG, SCN=window.SCN, KEY="anomaku_sp_state_v2", WKEY="anomaku_world";
+const $=s=>document.querySelector(s);
+const SP=()=>C.chatSpeed||1;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rich=s=>esc(s).replace(/⟪/g,'<span class="red">').replace(/⟫/g,"</span>");
+const unrich=s=>String(s||"").replace(/[⟪⟫]/g,"");
+
+/* ================= 状態 ================= */
+const fresh=()=>({phase:0,screen:"lock",name:"",chat:[],subLog:[],mid:0,inputMode:"none",
+  flags:{},unlocked:{},newPhotos:[],history:[],hintOpened:{},dateStr:"2018/8/20",
+  ded:{},dedWrong:[],method:{},cul:{mention:{},alibi:{},pick:""},flow:null,letterSent:false});
+let S=load();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return v?Object.assign(fresh(),v):fresh()}catch(e){return fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const F=()=>S.flags;
+function flag(p){Object.assign(S.flags,p);save();refresh()}
+function fill(t){const n=S.name||"君";return String(t).split("【名前】").join(n).split("【入力した名前】").join(n)}
+function hist(text,screen){S.history.push({text,screen:screen||""});save()}
+
+/* ================= 画面・ヘッダー ================= */
+let curView="lock";
+const VIEWS=["home","photos","files","memo","private","sns","camera","calc"];
+function show(v){
+  if(curView==="camera"&&v!=="camera")stopCamera();
+  curView=v;S.screen=v;save();
+  VIEWS.forEach(id=>$("#"+id).classList.toggle("on",id===v));
+  $("#lock").style.display=v==="lock"?"flex":"none";
+  if(v==="home")renderHome();
+  if(v==="photos"){S.newPhotos=[];save();renderPhotos()}
+  if(v==="files")renderFiles();
+  if(v==="memo")renderChat();
+  if(v==="private")renderPrivate();
+  if(v==="sns")renderSns();
+  if(v==="camera")renderCamera();
+  if(v==="calc")renderCalc();
+  $("#objInfo").style.display="none";
+  refreshHeader();markGuide();
+}
+function markGuide(){const f=F(),on=S.phase===5&&!f.dedDone&&!f.dedOpened&&curView!=="home";document.querySelectorAll("[data-home]").forEach(b=>b.classList.toggle("guide",on))}
+function refresh(){refreshHeader();if(curView==="home")renderHome();if(curView==="memo")renderComposer()}
+function objPhase(){return F().rewritten?13:S.phase}
+function refreshHeader(){
+  const lock=curView==="lock";
+  $("#hdr").style.visibility=lock?"hidden":"visible";
+  $("#objBtn").textContent="目標："+(SCN.objectives[objPhase()]||"");
+  $("#objInfo").textContent=SCN.objInfo[objPhase()]||"";
+  $("#stDate").textContent=S.dateStr.replace(/^\d{4}\//,"");
+  $("#guideHint").style.display=F().guideHint&&!lock?"block":"none";
+}
+let objTaps=[];
+$("#objBtn").onclick=()=>{const now=Date.now();objTaps=objTaps.filter(t=>now-t<1800).concat([now]);
+  if(objTaps.length>=C.staffTapCount){objTaps=[];$("#objInfo").style.display="none";staff();return}
+  const o=$("#objInfo");if(!o.textContent){return}o.style.display=o.style.display==="block"?"none":"block"};
+$("#objInfo").onclick=()=>$("#objInfo").style.display="none";
+document.addEventListener("click",e=>{if(e.target.closest("[data-home]")){if(F().guideHome)flag({guideHome:false});show("home")}});
+(function clock(){const d=new Date();const t=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;$("#stTime").textContent=t;setTimeout(clock,20000)})();
+
+/* ================= エフェクト ================= */
+function fxOn(id,ms){const el=$("#"+id);el.style.display=id==="fxRipple"?"flex":"block";
+  [el,...el.children].forEach(x=>{x.style.animation="none";void x.offsetWidth;x.style.animation=""});
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",ms||900)}
+function shake(){const a=$("#app");a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");setTimeout(()=>a.classList.remove("shake"),650)}
+const quake=()=>shake();
+const okFx=()=>fxOn("fxGold",900);
+const errFx=()=>{fxOn("fxRed",700);shake()};
+
+/* ================= トースト・独白（字幕） ================= */
+let toastT;
+function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>el.style.display="none",3000)}
+let subActive=false;
+function sub(pages){return new Promise(res=>{
+  pages=pages.map(p=>fill(p));let idx=0,iv=null,full="",n=0;subActive=true;
+  const box=$("#sub"),bg=$("#subBg"),tx=$("#subT"),more=$("#subMore");
+  const draw=()=>{tx.innerHTML=rich(full.slice(0,n)).replace(/<span class="red">([^<]*)$/,'<span class="red">$1</span>');};
+  const start=()=>{full=pages[idx];n=0;S.subLog.push({text:unrich(full),at:Date.now()});save();clearInterval(iv);
+    const t0=Date.now();iv=setInterval(()=>{n=Math.min(full.length,Math.floor((Date.now()-t0)/33));draw();if(n>=full.length){clearInterval(iv);iv=null}},40);
+    more.textContent=idx<pages.length-1?"▼ タップで進む":"▼ タップで閉じる";};
+  const tap=()=>{if(iv){clearInterval(iv);iv=null;n=full.length;draw();return}
+    if(idx<pages.length-1){idx++;start();return}
+    box.style.display=bg.style.display="none";box.onclick=bg.onclick=null;subActive=false;checkPrivNext();res()};
+  box.style.display="block";bg.style.display="block";box.onclick=bg.onclick=tap;start();});}
+
+/* ================= モーダル ================= */
+function modal(html,{onOpen,cls}={}){return new Promise(res=>{const bg=$("#modalbg"),m=$("#modal");
+  m.className="modal"+(cls?" tm "+cls:"");m.innerHTML=html;bg.style.display="flex";m.scrollTop=0;
+  const close=v=>{bg.style.display="none";m.onclick=null;res(v)};
+  m.onclick=e=>{const b=e.target.closest("[data-r]");if(b&&b.dataset.r!=="__keep")close(b.dataset.r)};
+  if(onOpen)onOpen(m,close);});}
+const TM=(body,yes,cls)=>modal(`<div class="tb">${body}</div><div class="tbtns"><button class="tcancel" data-r="no">キャンセル</button><button class="tyes" data-r="yes">${yes}</button></div>`,{cls});
+
+/* ================= ホーム ================= */
+const ICON={
+ memo:['linear-gradient(160deg,#ffe16b,#f5b400)','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5a1.5 1.5 0 0 1-1.5 1.5H9l-4 3.5V17.5H4.5A1.5 1.5 0 0 1 3 16V7A1.5 1.5 0 0 1 4.5 5.5z"/><path d="M7.5 9.5h9M7.5 13h6"/></svg>'],
+ photos:['#ffffff','<svg viewBox="0 0 24 24"><g transform="translate(12 12)"><ellipse rx="3" ry="6" transform="rotate(0) translate(0 -4.2)" fill="#ffb02e" opacity=".9"/><ellipse rx="3" ry="6" transform="rotate(60) translate(0 -4.2)" fill="#ff5e57" opacity=".85"/><ellipse rx="3" ry="6" transform="rotate(120) translate(0 -4.2)" fill="#c86dd7" opacity=".85"/><ellipse rx="3" ry="6" transform="rotate(180) translate(0 -4.2)" fill="#4d8ff7" opacity=".85"/><ellipse rx="3" ry="6" transform="rotate(240) translate(0 -4.2)" fill="#34c759" opacity=".85"/><ellipse rx="3" ry="6" transform="rotate(300) translate(0 -4.2)" fill="#ffd60a" opacity=".85"/></g></svg>'],
+ files:['linear-gradient(160deg,#5aaeff,#1f6fe5)','<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h5l2 2h8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" opacity=".95"/></svg>'],
+ camera:['linear-gradient(160deg,#e9ecf0,#aeb4bd)','<svg viewBox="0 0 24 24" fill="none" stroke="#2c3138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8a1.5 1.5 0 0 1 1.5-1.5h2l1-1.7h8l1 1.7h2A1.5 1.5 0 0 1 20.5 8v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17z"/><circle cx="12" cy="12.5" r="3.3"/></svg>'],
+ sns:['linear-gradient(135deg,#2c3168,#a95f6e 60%,#e0864f)','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c4.7 0 8.5 3.2 8.5 7.2s-3.8 7.2-8.5 7.2c-1 0-2-.1-2.9-.4L5 19.5l.9-3.4C4.4 14.8 3.5 12.9 3.5 10.7c0-4 3.8-7.2 8.5-7.2z"/></svg>'],
+ settings:['linear-gradient(160deg,#a9aeb6,#6b717a)','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.4M12 18.6V21M4.9 6.3l1.7 1.7M17.4 16l1.7 1.7M3 12h2.4M18.6 12H21M4.9 17.7l1.7-1.7M17.4 8l1.7-1.7"/></svg>'],
+ clock:['#111','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#fff"/><path d="M12 7.5V12l3 2" stroke="#ff9f0a"/></svg>'],
+ music:['linear-gradient(160deg,#ff6b8a,#fa2d55)','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2" fill="#fff"/><circle cx="17" cy="16" r="2" fill="#fff"/></svg>'],
+ calc:['linear-gradient(160deg,#3a3d46,#1d1f25)','<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5" stroke="#fff"/><path d="M8 8h8" stroke="#ff9f0a"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke="#fff" stroke-width="2.4"/></svg>']
+};
+const APPS=[["memo","メモ"],["photos","写真"],["files","ファイル"],["camera","カメラ"],["sns","SNS"],["settings","設定"],["clock","時計"],["music","音楽"],["calc","電卓"]];
+function allowedApps(){const p=S.phase,f=F();
+  if(f.rewritten)return["memo","photos","files","camera"];
+  if(p===1)return["photos"];if(p===2)return["memo","photos","files","camera"];if(p===3)return["memo"];if(p===4)return["memo","camera"];
+  return["memo","photos","files","camera"]}
+function renderHome(){const f=F(),al=allowedApps();
+  $("#home").classList.toggle("after",!!f.rewritten);
+  $("#appgrid").innerHTML=APPS.map(([k,l])=>{
+    const dummy=["settings","clock","music"].includes(k),locked=k==="sns"&&!f.snsUnlocked;
+    const enabled=k==="sns"?f.snsUnlocked:(k==="calc"?true:al.includes(k));
+    const badge=(k==="sns"&&f.snsBadge)||(k==="memo"&&((f.rewritten&&!f.finalRead)||memoBadge||(S.phase===8&&f.chatDead&&!f.privateUnlocked)))||(k==="photos"&&S.newPhotos.length>0);
+    return `<button class="app${(dummy||(!enabled&&!locked))?" dim":""}" data-app="${k}"><div class="ic" style="background:${ICON[k][0]}">${ICON[k][1]}${locked?'<span class="lockb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2a1e05" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>':""}${badge?'<span class="badge"></span>':""}</div>${l}</button>`}).join("");
+  const p=S.phase,acts=[];
+  if(p===5&&!f.dedDone)acts.push(["ded","🔎 推理をまとめる"]);
+  if(p===7&&!f.culDone)acts.push(["cul","⚖️ 犯人を特定する"]);
+  if(p===9&&!f.methodDone&&S.unlocked.tokado)acts.push(["method","🪑 入手方法をまとめる"]);
+  $("#homeActs").innerHTML=(p===5&&!f.dedDone&&!f.dedOpened?'<div class="dedTip">ここから推理をまとめよう</div>':"")+acts.map(a=>`<button class="actb" data-act="${a[0]}">${a[1]}</button>`).join("");
+}
+let memoBadge=false;
+$("#appgrid").onclick=e=>{const b=e.target.closest("[data-app]");if(!b)return;onAppTap(b.dataset.app)};
+$("#homeActs").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;({ded:openDed,cul:openCul,method:openMethod})[b.dataset.act]()};
+function onAppTap(key){const f=F(),p=S.phase;
+  if(key==="calc"){show("calc");return}
+  if(["settings","clock","music"].includes(key))return;
+  if(key==="sns"){if(!f.snsUnlocked){toast("ロックされています");errFx();return}flag({snsBadge:false});show("sns");return}
+  if(!allowedApps().includes(key)){errFx();return}
+  if(key==="photos"){show("photos");
+    if(p===1&&!f.photosSubDone){flag({photosSubDone:true});setTimeout(()=>sub(["当時の写真がたくさん残っている。何か分かることがあるかもしれない。まず、いつの時代のスマホか特定できる写真は無いだろうか？"]).then(()=>setTimeout(()=>flag({guideHint:true}),300)),400)}
+    return}
+  if(key==="files"){show("files");return}
+  if(key==="memo"){memoBadge=false;show("memo");
+    if(p===3&&!f.memoSubDone){S.flags.memoSubDone=true;S.inputMode="text";save();renderComposer();
+      setTimeout(()=>sub(["吹き出しスタイルの、気軽に書き込めるメモ帳みたいだ。ここに蒼真さんは日ごろの演劇部での活動のことをメモにして記録していたらしい。まだ書き込めるのだろうか。何か、試しに記入してみよう。"]).then(()=>{flag({guideInput:true});renderComposer()}),400)}
+    if(f.rewritten&&!f.finalRead)flag({finalRead:true});
+    return}
+  if(key==="camera"){const first=!f.camGuideDone;if(first)flag({camGuideDone:true});show("camera");
+    if(first)modal(`<div class="mt" style="text-align:center">カメラの使い方</div><img src="assets/camguide.jpg" style="width:100%;border-radius:10px;background:#fff;margin:8px 0"><div class="ms" style="text-align:center">※全員で確認したら閉じてください</div><div class="mbtns" style="justify-content:center"><button class="mb ok" data-r="ok">閉じる</button></div>`);
+    return}
+}
+$("#guideHint").onclick=()=>flag({guideHint:false});
+document.addEventListener("pointerdown",e=>{if(F().guideHint&&!e.target.closest("#sub,#subBg")){S.flags.guideHint=false;save();$("#guideHint").style.display="none"}},true);
+
+/* ================= 写真 ================= */
+const IMG={shugo1:"ph-group.jpg",n1:"ph-curtain.jpg",n2:"ph-script.jpg",n3:"ph-club.jpg",n4:"ph-walk.jpg",kanban:"ph-kanban.jpg",n5:"ph-costume.jpg",n6:"ph-audio.jpg",n7:"ph-paint.jpg",trophy:"ph-trophy.jpg",yusho17:"ph-yusho.jpg",tokado:"catalog.jpg",letter:"letter.png",report:"report.png"};
+function photoData(){
+  if(F().rewritten)return[["a1","衣装部屋","pa-costume.jpg"],["a2","舞台","pa-stage.jpg"],["a3","部室（トロフィー）","pa-room.jpg"],["a4","緞帳","pa-curtain.jpg"],["a5","台本ノート","pa-script.jpg"],["a6","部室（丸椅子）","pa-club.jpg"],["a7","渡り廊下","pa-walk.jpg"],["a8","音響卓","pa-audio.jpg"],["a9","書割の絵","pa-paint.jpg"],["a10","大会看板","pa-kanban.jpg"],["a11","優勝トロフィー","pa-trophy.jpg"],["a12","部員たちの集合写真","pa-group.jpg"]].map(x=>({id:x[0],label:x[1],img:x[2]}));
+  const base=[["shugo1","集合写真①","👥"],["n1","日常写真①","🎭"],["n2","日常写真②","📚"],["n3","日常写真③","🎭"],["n4","日常写真④","🏫"],["kanban","看板「2018年度 全国高校演劇大会 地区予選」","🪧"],["n5","日常写真⑤","🎭"],["n6","日常写真⑥","🛠"],["n7","日常写真⑦","🏫"],["trophy","2017年 全国優勝トロフィー","🏆"]];
+  const u=S.unlocked;
+  if(S.phase>=5)base.push(["yusho17","2017/10/17 全国優勝・集合写真","🏆"]);
+  if(u.tokado)base.push(["tokado","灯火堂 無償貸出カタログ","🪑"]);
+  if(u.letter)base.push(["letter","父の手紙","✉️"]);
+  if(u.news)base.push(["news","照里だより","📰"]);
+  if(u.safe)base.push(["safe","錆びついた金庫","🔒"]);
+  if(S.phase>=7)base.push(["report","2018年 演劇部 活動報告書（金庫の中身）","📋"]);
+  return base.map(x=>({id:x[0],label:x[1],glyph:x[2],img:IMG[x[0]]||""}));
+}
+let photosSeenNew=[];
+function renderPhotos(){const list=photoData();
+  $("#pgrid").innerHTML=list.map(p=>`<button class="ptile" data-id="${p.id}">${p.img?`<img src="assets/${p.img}" alt="" loading="lazy">`:p.glyph}${photosSeenNew.includes(p.id)?'<span class="new">NEW</span>':""}</button>`).join("");}
+$("#pgrid").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;openPhoto(b.dataset.id)};
+function openPhoto(id){const p=photoData().find(x=>x.id===id);if(!p)return;photosSeenNew=photosSeenNew.filter(x=>x!==id);
+  const v=$("#pview");const confirm=S.phase===1;
+  v.innerHTML=`<div class="pvbox"><div class="pvimg">${p.img?`<img src="assets/${p.img}" alt="">`:p.glyph}</div><div class="pvfoot"><div class="pvlabel">${esc(p.label)}</div><div class="pvbtns"><button class="b-close" id="pvClose">閉じる</button>${confirm?'<button class="b-ok" id="pvOk">これだ</button>':""}</div></div></div>`;
+  v.style.display="flex";
+  v.onclick=e=>{if(e.target===v)closePhoto()};
+  $("#pvClose").onclick=closePhoto;
+  if(confirm)$("#pvOk").onclick=()=>{if(p.id==="kanban"){okFx();closePhoto();S.phase=2;save();hist("撮影年＝2018年と特定","photos");refresh();
+      setTimeout(()=>sub(["なるほど、これは2018年に撮られた写真か...ということは8年前？\n自分のスマホが、8年前の誰かのスマホの中に入ってしまったみたいだ...","仮に8年前のスマホだったとして、これはいったい誰のものなのだろう。\n「ファイル」アプリを探してみよう。"]).then(()=>flag({guideHome:true})),700)}
+    else errFx()};
+  renderPhotos();}
+function closePhoto(){$("#pview").style.display="none"}
+
+/* ================= ファイル（PDF） ================= */
+const FILES=[["script","『そこにあったはずのもの』脚本完成版.pdf"],["report","2018年_部員数の推移.pdf"],["career","進路希望調査票.pdf"]];
+function renderFiles(){$("#flist").innerHTML=FILES.map(f=>`<button class="frow" data-f="${f[0]}"><span class="fi"></span><span>${esc(f[1])}</span></button>`).join("")}
+$("#flist").onclick=e=>{const b=e.target.closest("[data-f]");if(b)openFile(b.dataset.f)};
+function openFile(id){const nm=FILES.find(f=>f[0]===id)[1];let page="";
+  if(id==="script")page=`<div class="page"><div class="sc-a">照里高校演劇部　第31期公演</div><div class="sc-b">『そこにあったはずのもの』</div><div class="sc-c">脚本：三代蒼真</div><div class="sc-d">——完成版　2018.4——</div></div>`;
+  if(id==="report")page=`<div class="page img"><img src="assets/doc-members.png" alt="2018年 演劇部 部員数の推移"></div>`;
+  if(id==="career"){const glow=S.phase===2;
+    page=`<div class="page"><div class="cv-title">進路希望調査票</div><table class="cv-tbl"><tr><th>学年・組</th><td>3年2組</td></tr><tr><th>氏名</th><td><span class="cv-name${glow?" glow":""}" id="cvName">三代　蒼真</span></td></tr><tr><th>第一希望</th><td>演劇系大学　進学</td></tr><tr><th>第二希望</th><td></td></tr><tr><th>備考</th><td>舞台の道に進みたい</td></tr></table><div class="cv-foot"><span>照里高等学校　進路指導部</span><span>2018年度</span></div></div>`}
+  const v=$("#fview");v.innerHTML=`<div class="pdfbar"><button id="fvClose">‹ 閉じる</button><span class="nm">${esc(nm)}</span><span class="pg">1 / 1</span></div><div class="pdfscroll">${page}</div>`;
+  v.style.display="flex";$("#fvClose").onclick=closeFile;
+  const n=$("#cvName");if(n)n.onclick=onNameTap;}
+function closeFile(){$("#fview").style.display="none"}
+function onNameTap(){const n=$("#cvName");n.classList.remove("glow");n.classList.add("hl");
+  if(S.phase!==2)return;okFx();
+  setTimeout(()=>{closeFile();hist("持ち主＝三代蒼真と判明","files");
+    sub(["なるほど、三代蒼真...これ、演劇部の記念誌で見たことがある名前のような気がする...一体誰だっただろうか？探してみよう。"]).then(ownerQuiz)},900)}
+async function ownerQuiz(){
+  const opts=["初代の主将","2018年当時の主将","2018年当時の顧問の先生"];
+  while(true){
+    const v=await modal(`<div class="mt">「三代蒼真」とは、誰だっただろうか？</div>${opts.map(o=>`<button class="qopt" data-r="${o}">${o}</button>`).join("")}`);
+    if(v==="2018年当時の主将")break;
+    toast("記念誌を見返しても、そうは書かれていないようだ")}
+  okFx();S.phase=3;save();refresh();
+  sub(["手元の記念誌を見ると、そこには2018年の主将の名前として「三代蒼真」と書いてあった","8代上の主将のスマホと、なぜ自分のスマホがつながっているんだ...？どういうことなのだろう？「メモ」に何か書いていないだろうか？"]);
+}
+
+/* ================= メモ（会話） ================= */
+const FACE="assets/soma-face.png";
+const rnd=()=>500+Math.random()*500;
+let chain=false,pendingReply=null;
+function editOn(){return !!F().editIcons&&!F().rewritten}
+const isTut=m=>F().tutorial&&m.id&&String(m.id).indexOf("p4m2")===0;
+const delBtn=(id,t)=>`<button class="del${t?" tgt":""}" data-del="${id}" title="削除">🗑</button>`;
+function stick(){const b=$("#memoBody");b.scrollTop=b.scrollHeight}
+function msgNode(m,reveal){const d=document.createElement("div");
+  if(m.type==="sys"){d.className="msys";d.textContent=m.text;return d}
+  if(m.type==="sysBox"){d.className="msysbox";d.textContent=m.text;return d}
+  if(m.type==="soma"){d.className="mrow";d.innerHTML=`<img class="face" src="${FACE}" alt=""><div class="bub soma"><span class="tx"></span>${m.img?`<img class="mimg" src="assets/${m.img}" alt="">`:""}</div>${editOn()?delBtn(m.id):""}`}
+  else{const t=isTut(m);d.className="mrow me";d.innerHTML=`${editOn()?delBtn(m.id,t):""}<div class="bub me${t?" tgt":""}">${m.attach?`<div class="chip"><span>🖼</span><span>${esc(m.attach)}</span></div>`:""}${m.text?'<div class="tx"></div>':""}</div>`}
+  const tx=d.querySelector(".tx");
+  if(tx){const full=m.text;if(reveal){const t0=Date.now();const iv=setInterval(()=>{const n=Math.min(full.length,Math.floor((Date.now()-t0)/33));tx.textContent=full.slice(0,n);if(curView==="memo")stick();if(n>=full.length)clearInterval(iv)},40)}else tx.textContent=full}
+  return d}
+function renderChat(){const c=$("#chat"),f=F(),dl=f.rewritten?SCN.diaryAfter:SCN.diary;
+  c.innerHTML='<div class="dcards">'+dl.map((e,i)=>`<div class="dcard"><div class="ddate">${esc(e.date)}</div><div class="mrow"><img class="face" src="${FACE}" alt=""><div class="bub soma diary">${esc(e.text)}</div>${editOn()?delBtn("diary-"+i):""}</div></div>`).join("")+"</div>";
+  S.chat.forEach(m=>c.appendChild(msgNode(m,false)));
+  $("#privLock").textContent=f.privateUnlocked?"":"🔒";
+  $("#privDot").style.display=f.shukiNew?"block":"none";privGuide();
+  renderComposer();stick()}
+function push(m,reveal){m.id=m.id||("m"+(++S.mid));m.at=Date.now();m.text=m.text||"";S.chat.push(m);save();
+  if(curView==="memo"){$("#chat").appendChild(msgNode(m,reveal));stick()}else if(m.type==="soma"){memoBadge=true;if(curView==="home")renderHome()}
+  return m.id}
+function setTyping(v){$("#typingRow").style.display=v?"flex":"none";if(v&&curView==="memo")stick()}
+function splitSentences(t){return String(t).replace(/([。！？])(?!」|』|）|\)|[。！？]|\n|$)/g,"$1\n").split("\n").filter(Boolean)}
+async function endChain(){if(chain){chain=false;await sleep(rnd()*SP())}}
+async function soma(parts,o={}){parts=Array.isArray(parts)?parts:splitSentences(parts);await endChain();
+  for(let j=0;j<parts.length;j++){setTyping(true);await sleep(j===0?(o.t||1900)*SP():rnd());setTyping(false);
+    const id=o.id?(parts.length===1?o.id:o.id+"-"+j):undefined;
+    push({type:"soma",text:fill(parts[j]),id,img:j===parts.length-1?o.img:undefined},true);
+    await sleep(parts[j].length*50+(j+1<parts.length?200:0));}
+  chain=true}
+async function me(parts,o={}){parts=Array.isArray(parts)?parts.map(fill):splitSentences(fill(parts));
+  await endChain();
+  await new Promise(r=>{pendingReply={label:parts[0],go:r};S.inputMode="reply";if(curView==="memo")renderComposer();else{memoBadge=true;if(curView==="home")renderHome()}});
+  S.inputMode="none";
+  for(let j=0;j<parts.length;j++){const last=j===parts.length-1;const id=o.id?(parts.length===1?o.id:o.id+"-"+j):undefined;
+    push({type:"me",text:parts[j],id,attach:last?o.attach:undefined},true);await sleep(parts[j].length*50+rnd());}}
+async function sys(t){await endChain();push({type:"sys",text:fill(t)});await sleep(650*SP())}
+async function sysBox(t){await endChain();push({type:"sysBox",text:fill(t)});await sleep(650*SP())}
+async function say(pages){await endChain();await sub(pages)}
+const LETTER_NO_REPLY="返事がない。高校3年生の蒼真さんに送ってももう遅いんだ。もっと前に送らなければ";
+function renderComposer(){const cp=$("#composer"),f=F(),m=S.inputMode;
+  if(pendingReply){cp.innerHTML=`<div class="rl">▼ タップして返信</div><button class="rbtn" id="replyBtn">${esc(pendingReply.label)}</button>`;
+    $("#replyBtn").onclick=()=>{const g=pendingReply.go;pendingReply=null;cp.innerHTML="";g()};return}
+  if(m==="text"){cp.innerHTML=`<div class="cprow">${f.guideInput?'<div class="guidebub">ここに入力してみよう ▼</div>':""}<input class="cin${f.guideInput?" guide":""}" id="draft" placeholder="メモを入力…" maxlength="60"><button class="csend" id="sendBtn">送信</button></div>`;wireSend();return}
+  if(m==="name"){cp.innerHTML=`<div class="cprow"><div class="cname">名前を入力：</div><input class="cin gold" id="draft" placeholder="あなたの名前" maxlength="12"><button class="csend gold" id="sendBtn">送信</button></div>`;wireSend();return}
+  const A=(lab,btn,fn)=>{cp.innerHTML=`<div class="al">添付：${lab}</div><button class="abtn" id="attBtn">${btn}</button>`;$("#attBtn").onclick=fn};
+  if(m==="report")return A("📷 2018年 活動報告書（金庫の中身）","報告書の写真を添付して送信",onReportSend);
+  if(m==="camAttach")return A("📷 2026年8月のカレンダー","写真を添付して送信",()=>runFlow("afterCalendar"));
+  if(m==="catalog")return A("🖼 灯火堂 無償貸出カタログ","カタログ写真を添付して送信",()=>runFlow("afterCatalogSend"));
+  if(f.editUnlocked&&!f.rewritten){cp.innerHTML=`<div class="cprow"><div class="cin ro">添付：✉️ 父の手紙</div><button class="csend" style="font-weight:700" id="ltr">手紙を送る</button></div>`;$("#ltr").onclick=onLetterSend;return}
+  if(m==="dead"){cp.innerHTML=`<div class="cprow cdead"><div class="cin">メッセージを送信できません</div><div class="csend">送信</div></div>`;return}
+  cp.innerHTML="";}
+function wireSend(){const go=()=>onSend($("#draft").value);$("#sendBtn").onclick=go;$("#draft").onkeydown=e=>{if(e.key==="Enter")go()}}
+function onSend(v){const txt=String(v||"").trim();if(!txt)return;
+  if(S.inputMode==="text"&&S.phase===3){S.inputMode="none";S.flags.guideInput=false;save();renderComposer();push({type:"me",text:txt},true);runFlow("afterFirstText",{len:txt.length});return}
+  if(S.inputMode==="name"){S.name=txt;S.inputMode="none";save();renderComposer();runFlow("afterName")}}
+function onReportSend(){S.inputMode="none";save();renderComposer();push({type:"me",text:"",attach:"2018年 活動報告書"});okFx();flag({keyDone:true});setTimeout(()=>runFlow("startP7"),900)}
+async function onLetterSend(){if(S.letterSent){sub([LETTER_NO_REPLY]);return}
+  S.letterSent=true;save();push({type:"me",text:"蒼真さん、これを見てください。お父さんが、あなたに宛てて書いた手紙です。",attach:"父の手紙"},true);
+  await sleep(3200);sub([LETTER_NO_REPLY])}
+
+/* 削除ボタン */
+$("#memoBody").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b)onEditTap(b.dataset.del)});
+async function onEditTap(id){const f=F();
+  if(f.tutorial){if(String(id).indexOf("p4m2")===0){if(await TM("このメッセージを削除しますか？","はい（削除する）","m-deltut")==="yes")doDeleteTutorial()}else toast("蒼真への最初の返事を削除してみよう");return}
+  let wrong=false;
+  if(f.editUnlocked&&!f.rewritten){const di=String(id).indexOf("diary-")===0?SCN.diary[parseInt(String(id).slice(6),10)]:null;
+    const md=di&&String(di.date).match(/(\d+)年\s*(\d+)月/);wrong=!(md&&(+md[1]<2016||(+md[1]===2016&&+md[2]<=9)))}
+  if(await TM("このメッセージを削除すると、これ以降のメモと過去の記憶が全て消去されます。よろしいですか？","はい（削除する）","m-warn")!=="yes")return;
+  if(!F().editUnlocked){toast("今はそんなことをしている場合じゃない。（まずは蒼真の話を聞こう／情報を集めよう）");return}
+  if(wrong){errFx();sub(["ここじゃなさそうだ。お父さんの体調が悪くなったあとすぐに助けに入れるなら、チケットを渡せなかった事件も起こらなかったかもしれない"]);return}
+  if(await TM(esc(fill("履歴を消すと、彼が【名前】と過ごした記憶も、ここまでの言葉も、すべて消えます。彼にとって、【名前】と出会わなかったことになります。"))+"<br><br>──それでも、消しますか？","はい","m-warn2")!=="yes")return;
+  await sub(["メッセージを消去したら、時間を巻き戻せる","蒼真さんとの思い出はなくなってしまうけど…","それでも、自分の行動で、蒼真さんの未来が変えられるなら！"]);
+  const r=await modal(`<div class="cmpl">新しいメッセージ</div><div class="cmpb">三代蒼真さん。突然ごめんなさい。これを、あなたに読んでほしいんです。あなたのお父さんが、ずっと渡せずにいた手紙です。</div><div class="cmpa"><span style="font-size:17px">🖼</span><span>添付：父の手紙</span></div><div class="tbtns"><button class="tcancel" data-r="no">キャンセル</button><button class="tyes" data-r="yes">送信</button></div>`,{cls:"m-compose"});
+  if(r==="yes")doRewrite()}
+function doDeleteTutorial(){fxOn("fxRipple",950);shake();flag({tutorial:false,tutorialDone:true});
+  setTimeout(()=>{S.chat=S.chat.filter(m=>!(m.id&&/^p4m[2-5]/.test(String(m.id))));save();renderChat();
+    push({type:"sys",text:"（メッセージが削除された——このメモは、過去のやり取りごと巻き戻せるらしい）"});
+    setTimeout(()=>sub(["えっ……？ 私がメッセージを消したら、その後の蒼真さんの怒ったメッセージも一緒に消えた。もしかしてこのアプリ、⟪メッセージを削除すると、彼との会話や記憶ごと「その時点まで巻き戻る」仕組みなのか……？⟫とにかく、もう一度慎重に伝えてみよう"]).then(()=>runFlow("startP4b")),900)},950)}
+
+/* ================= プライベート（手記） ================= */
+let privBottom=false;
+function renderPrivate(){const f=F();let L;
+  if(f.rewritten)L=SCN.shukiAfter.map(s=>[s.date,s.text,false]);
+  else{L=SCN.shuki.map(s=>[s.date,s.text,false]);if(S.phase>=11)L.push([SCN.shukiNew.date,SCN.shukiNew.text,true])}
+  $("#privBody").innerHTML=L.map(e=>`<div class="pent"><div class="pdate">${esc(e[0])}</div><div class="mrow"><img class="face" src="${FACE}" alt=""><div class="pbub">${e[2]?'<span class="pnew">NEW</span>':""}${rich(e[1])}</div></div></div>`).join("");
+  privBottom=false;$("#privScroll").scrollTop=0;setTimeout(onPrivScroll,50)}
+function onPrivScroll(){const el=$("#privScroll");if(el.scrollHeight-el.scrollTop-el.clientHeight<24)privBottom=true;checkPrivNext()}
+function checkPrivNext(){const f=F();const v=curView==="private"&&privBottom&&!subActive&&((f.shukiNew&&!f.shukiIntroDone)||(S.phase===9&&!f.p9SubDone));$("#privNext").style.display=v?"flex":"none"}
+$("#privScroll").addEventListener("scroll",onPrivScroll);
+$("#privNextBtn").onclick=()=>{privBottom=false;checkPrivNext();if(S.phase===9&&!F().p9SubDone){p9Monologue();return}flag({shukiNew:false});onShukiNewSeen()};
+$("#privBack").onclick=()=>show("memo");
+function privGuide(){const f=F();$("#tabPriv").classList.toggle("guide",S.phase===8&&!f.privateUnlocked&&!!f.chatDead)}
+$("#tabPriv").onclick=()=>{const f=F();if(f.privateUnlocked){show("private");return}
+  if(S.phase>=8){openPw();return}
+  toast("パスワードがかかっている。人の秘密を覗き見るのは今はやめておこう")};
+async function openPw(){const r=await modal(`<div class="mt">🔒 プライベート</div><div class="ms">パスワードを入力してください（4桁）</div><input class="pwin" id="pw" inputmode="numeric" maxlength="4" placeholder="●●●●" autocomplete="off"><div class="mbtns"><button class="mb c" data-r="x">キャンセル</button><button class="mb ok" data-r="__keep" id="pwOk">解錠</button></div>`,{onOpen:(m,close)=>{const i=m.querySelector("#pw");
+    const ok=()=>close(String(i.value).normalize("NFKC").replace(/[^0-9]/g,""));m.querySelector("#pwOk").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()};setTimeout(()=>i.focus(),50)}});
+  if(r==="x"||r==null)return;
+  if(r===C.privatePassword)enterP9();else{errFx();toast("パスワードが違います")}}
+function enterP9(){okFx();S.phase=9;flag({privateUnlocked:true});hist("蒼真の手記を読んだ（プライベート解錠："+C.privatePassword+"）","private");show("private")}
+function p9Monologue(){if(F().p9SubDone)return;flag({p9SubDone:true});
+  sub(["（そうだったのか。蒼真は家族のことで苦しんでいて、優勝したいという思いのあまり追いつめられて、予算を超えた機材を手に入れるため窃盗に手を出してしまったんだ。）","でもこのアンティークの椅子、窃盗以外の方法で手に入れる術はなかったのだろうか？もしかしたら、別の方法で入手できたのではないだろうか？","まだ、今の蒼真は事件を起こしていない。彼にその方法を伝えることが出来れば、きっとこの窃盗事件を食い止めることが出来るはず！彼になんと伝えればよいだろう"])
+   .then(()=>push({type:"sysBox",text:"（どこか、こういう椅子を貸してくれるお店とかがあればいいんだけど…。演劇部とつながりのあるお店はないだろうか？）"}))}
+function onShukiNewSeen(){if(F().shukiIntroDone)return;flag({shukiIntroDone:true});
+  sub(["（そうか…灯火堂は、蒼真さんのお父さんの店だったんだ。蒼真さんは椅子を「借りられなかった」。窃盗はしなかったけれど、心が折れて、大会そのものを辞退してしまった…。","根本の原因は、父親との確執だ。お父さんは、あの時いったい何を考えていたんだろう？","当時の父の考えをどこかから見つけよう。それを当時の蒼真さんに伝えられる方法があれば、もしかしたら何かが変わるのかもしれない）","（⟪もしかしたら、灯火堂のHPに何か眠ってはいないだろうか？⟫）"])}
+
+/* ================= SNS ================= */
+function kUrl(extra){const u=new URL(C.kotonohaPath,location.href);Object.entries(extra||{}).forEach(([k,v])=>u.searchParams.set(k,v));return u.href}
+const snsUrl=()=>F().rewritten?C.snsUrlAfter:C.snsUrl;
+function renderSns(){const aft=!!F().rewritten;if(S.phase===7&&!S.snsAt){S.snsAt=Date.now();save()}$("#snsbar").classList.toggle("guide",!!F().alibiGuide&&!F().culDone);
+  const p=Object.assign({inapp:"1"},aft?{w:"after"}:{limit:"2018-08-20"});
+  $("#snsFrame").src=kUrl(p);$("#snsUrlT").textContent=snsUrl()}
+function copyText(t){const done=()=>toast("URLをコピーしました。自分のブラウザ（Safari／Chrome）に貼り付けて開いてみよう");
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));return}fallbackCopy(t,done)}
+function fallbackCopy(t,done){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done()}catch(e){toast(t)}ta.remove()}
+$("#snsCopy").onclick=()=>{copyText(snsUrl());if(F().alibiGuide){S.flags.alibiGuide=false;save();$("#snsbar").classList.remove("guide")}};
+function openReal(url){const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+  if(inFrame){$("#rUrl").textContent=url.replace(/^https?:\/\//,"");$("#rFrame").src=url;$("#realb").style.display="flex";return}
+  const w=window.open(url,"_blank");if(!w){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}}
+$("#rClose").onclick=()=>$("#realb").style.display="none";
+
+/* ================= カメラ（QR読み取り） ================= */
+let camStream=null,camTimer=null,camState="idle",camErr="",camTaps=0,qrManual=false,lastCode="",lastScan=0;
+function renderCamera(){
+  $("#camStart").style.display=camState==="idle"?"block":"none";
+  $("#camScan").style.display=camState==="ok"?"block":"none";
+  $("#camMsg").innerHTML=camState==="ok"?"QRコードをかざしてください":camState==="pending"?"カメラを起動しています...":camState==="err"?`カメラを起動できませんでした${esc(camErr)}<br>下の欄に文字列を入力してください`:"";
+  const showIn=qrManual||camState==="err";
+  $("#camBottom").innerHTML=(camState==="err"?`<button class="mb ok" id="camRetry" style="width:100%">カメラを起動／許可する</button><div class="note">許可されない場合は、アドレスバーのアイコン、または端末の「設定 › ブラウザ › カメラ」から許可してください</div>`:"")
+   +(showIn?`<div class="note">うまく読み取れないときは、コードを直接入力</div><div class="qrrow"><input id="qrIn" placeholder="QRコードの文字列を入力" autocomplete="off"><button id="qrGo">スキャン</button></div>`:"")
+   +(!showIn&&camState!=="err"?`<div class="note">撮りたいものに付いたQRコードを、枠の中に写してください。</div>`:"");
+  const r=$("#camRetry");if(r)r.onclick=()=>{stopCamera();setTimeout(startCamera,100)};
+  const g=$("#qrGo");if(g){const go=()=>{const v=$("#qrIn").value.trim();if(v){$("#qrIn").value="";handleQrCode(v)}};g.onclick=go;$("#qrIn").onkeydown=e=>{if(e.key==="Enter")go()}}}
+$("#camStart").onclick=()=>startCamera();
+$("#camCenter").onclick=()=>{if(qrManual)return;camTaps++;if(camTaps>=5){qrManual=true;renderCamera()}};
+function camErrText(n){if(!window.isSecureContext)return"（このページが「https://」で開かれていないため、カメラを使えません）";
+  if(n==="NotAllowedError"||n==="SecurityError")return"（カメラが許可されていません）";if(n==="NotFoundError"||n==="OverconstrainedError")return"（カメラが見つかりません）";
+  if(n==="NotReadableError")return"（他のアプリがカメラを使用中です）";return"（"+(n||"エラー")+"）"}
+async function startCamera(){if(camStream)return;camState="pending";renderCamera();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){camState="err";camErr=camErrText("insecure");renderCamera();return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    const v=$("#camVideo");v.srcObject=camStream;await v.play().catch(()=>{});camState="ok";renderCamera();
+    camTimer=setInterval(scanTick,250)}
+  catch(e){camState="err";camErr=camErrText(e&&e.name);camStream=null;renderCamera()}}
+function stopCamera(){clearInterval(camTimer);camTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$("#camVideo").srcObject=null;camState="idle"}
+const scanC=document.createElement("canvas");
+function scanTick(){const v=$("#camVideo");if(curView!=="camera"||!camStream||!v.videoWidth||!window.jsQR)return;
+  const sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));scanC.width=Math.round(v.videoWidth*sc);scanC.height=Math.round(v.videoHeight*sc);
+  const ctx=scanC.getContext("2d",{willReadFrequently:true});ctx.drawImage(v,0,0,scanC.width,scanC.height);
+  const d=ctx.getImageData(0,0,scanC.width,scanC.height);const r=window.jsQR(d.data,d.width,d.height,{inversionAttempts:"attemptBoth"});
+  if(r&&r.data)onQrFound(r.data)}
+function onQrFound(raw){const now=Date.now();if(raw===lastCode&&now-lastScan<2500)return;lastCode=raw;lastScan=now;
+  const fl=$("#camFlash");fl.classList.remove("on");void fl.offsetWidth;fl.classList.add("on");handleQrCode(raw)}
+function normalizeQr(raw){let s=String(raw||"").trim();const m=s.match(/[?&]c=([A-Za-z]{4})/);if(m)return m[1].toUpperCase();
+  s=s.replace(/^dc:/i,"").replace(/^.*[\/#]/,"").trim();return s.normalize("NFKC").toUpperCase()}
+function savePhoto(key,label,id){if(S.unlocked[key]){toast("すでに保存されています");return false}
+  okFx();S.unlocked[key]=true;S.newPhotos.push(id||key);photosSeenNew.push(id||key);save();toast(label);return true}
+function handleQrCode(raw){const code=normalizeQr(raw);if(!code)return;
+  if(code==="CALN"){if(S.phase!==4||S.inputMode!=="camera"){toast("今は関係ないコードのようだ");return}
+    okFx();toast("写真を撮影しました");S.inputMode="camAttach";save();show("memo");return}
+  if(code==="THEF"){if(S.phase!==6||S.inputMode!=="camera"){toast("今は関係ないコードのようだ");return}
+    okFx();toast("報告書を撮影しました");S.inputMode="report";save();show("memo");return}
+  if(code==="CATA"){if(savePhoto("tokado","新しい写真が保存されました：灯火堂のカタログ")&&S.phase===9)setTimeout(enterP10,1300);return}
+  if(code==="LETT"){if(savePhoto("letter","写真が保存されました：父の手紙")&&S.phase===11)setTimeout(enterP12,1300);return}
+  if(code==="NEWS"){savePhoto("news","写真が保存されました：照里だより");return}
+  if(code==="TROP"){savePhoto("trophy","写真が保存されました：全国優勝トロフィー","trophy");return}
+  if(code==="SAFE"){savePhoto("safe","写真が保存されました：錆びついた金庫");return}
+  if(code==="ALB1"||code==="ALB2"){alibiHint(code==="ALB1"?1:2);return}
+  errFx();toast("有効なQRコードではありません")}
+
+/* ================= 電卓 ================= */
+const CK=[["C","C","fn"],["+/-","±","fn"],["%","%","fn"],["/","÷","op"],["7","7"],["8","8"],["9","9"],["*","×","op"],["4","4"],["5","5"],["6","6"],["-","−","op"],["1","1"],["2","2"],["3","3"],["+","＋","op"],["0","0","z"],[".","."],["=","=","op"]];
+let cDisp="0",cAcc=null,cOp=null,cFresh=true;
+function renderCalc(){$("#calcKeys").innerHTML=CK.map(k=>`<button class="${k[2]||""}" data-k="${k[0]}">${k[1]}</button>`).join("");$("#calcDisp").textContent=cDisp}
+const cComp=(a,o,b)=>o==="+"?a+b:o==="-"?a-b:o==="*"?a*b:o==="/"?(b===0?NaN:a/b):b;
+const cFmt=n=>isFinite(n)?String(Math.round(n*1e10)/1e10):"エラー";
+$("#calcKeys").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+  if(k==="C"){cDisp="0";cAcc=null;cOp=null;cFresh=true}
+  else if(/^[0-9]$/.test(k)){cDisp=(cFresh||cDisp==="0")?k:cDisp+k;cFresh=false}
+  else if(k==="."){if(cFresh){cDisp="0.";cFresh=false}else if(!cDisp.includes("."))cDisp+="."}
+  else if(k==="+/-"){cDisp=cDisp[0]==="-"?cDisp.slice(1):(cDisp==="0"?cDisp:"-"+cDisp)}
+  else if(k==="%"){cDisp=cFmt(parseFloat(cDisp)/100);cFresh=true}
+  else if(k==="="){if(cOp!=null&&cAcc!=null){cDisp=cFmt(cComp(cAcc,cOp,parseFloat(cDisp)));cAcc=null;cOp=null}cFresh=true}
+  else{const cur=parseFloat(cDisp);const nx=(cOp!=null&&cAcc!=null&&!cFresh)?cComp(cAcc,cOp,cur):cur;cDisp=cFmt(nx);cAcc=nx;cOp=k;cFresh=true}
+  $("#calcDisp").textContent=cDisp};
+
+/* ================= 推理・犯人・入手方法 ================= */
+const DED=[["d1",["2017年","2018年","2026年"],"2018年"],["d2",["部員不足","不祥事","顧問の異動"],"不祥事"],["d3",["優勝した","出場できなかった","地区大会で敗退した"],"出場できなかった"]];
+async function openDed(){if(!F().dedOpened){flag({dedOpened:true});renderHome();markGuide()}
+  const B=k=>{const d=DED.find(x=>x[0]===k);const bad=(S.dedWrong||[]).includes(k);const sel=`<select data-k="${k}"><option value="">──選択──</option>${d[1].map(w=>`<option${S.ded[k]===w?" selected":""}>${esc(w)}</option>`).join("")}</select>`;return bad?`<span class="bad">${sel}<em>要修正</em></span>`:sel};
+  const wrong=(S.dedWrong||[]).length;
+  const r=await modal(`<div class="mt">推理をまとめる</div><div class="ms">次の3つを見比べて、違和感を見つけよう。</div>
+  <div class="dlook"><div>① ファイル「部員数の推移」と、部室に貼ってある部員数</div><div>② 蒼真のメモ（演劇日記）と、記念誌の2018年の成績</div><div>③ 部室の「照里だより」</div></div>
+  ${wrong?`<div class="dwrong">${wrong}か所、合っていないところがあるようだ</div>`:""}
+  <div class="dline k">【結論】演劇部が廃部になった理由は、${B("d1")}の全国大会直前に起きた${B("d2")}が原因で、31代が全国大会に${B("d3")}からだと考えられる。</div>
+  <div class="mbtns"><button class="mb c" data-r="x">閉じる</button><button class="mb ok" data-r="__keep" id="dedOk">確定する</button></div>`,{onOpen:(m,close)=>{
+    m.querySelectorAll("select").forEach(x=>x.onchange=()=>{S.ded[x.dataset.k]=x.value;S.dedWrong=(S.dedWrong||[]).filter(y=>y!==x.dataset.k);save()});
+    m.querySelector("#dedOk").onclick=()=>{const blank=DED.filter(d=>!S.ded[d[0]]).map(d=>d[0]);
+      if(blank.length){errFx();toast("まだ空欄が"+blank.length+"か所あるようだ");return}
+      const w=DED.filter(d=>S.ded[d[0]]!==d[2]).map(d=>d[0]);if(w.length){errFx();S.dedWrong=w;save();close("again");return}
+      S.dedWrong=[];save();close("ok")}}});
+  if(r==="again"){openDed();return}
+  if(r==="ok"){okFx();flag({dedDone:true});setTimeout(()=>runFlow("startP6"),1000)}}
+async function openCul(){const M=SCN.culMembers,c=S.cul;
+  const r=await modal(`<div class="mt">犯人を特定する</div><div class="ms">当てはまるマスをタップして○を付けよう。<br>手がかり：①アンティークの椅子について言及していた　②犯行時間19時00分にアリバイがない</div><div class="culg"><div class="h">部員</div><div class="h">椅子に言及あり</div><div class="h">アリバイなし</div>${M.map(m=>`<div class="n">${esc(m.name)}</div><button data-n="${m.key}" data-c="mention">${c.mention[m.key]?"○":"・"}</button><button data-n="${m.key}" data-c="alibi">${c.alibi[m.key]?"○":"・"}</button>`).join("")}</div><div class="culpick"><span>よって犯人は</span><select id="culPick"><option value="">──選択──</option>${M.map(m=>`<option${c.pick===m.name?" selected":""}>${esc(m.name)}</option>`).join("")}</select><span>だ。</span></div><div class="mbtns"><button class="mb c" data-r="x">閉じる</button><button class="mb ok" data-r="__keep" id="culOk">確定する</button></div>`,{onOpen:(m,close)=>{
+    m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const g=c[b.dataset.c];g[b.dataset.n]=!g[b.dataset.n];b.textContent=g[b.dataset.n]?"○":"・";save()});
+    m.querySelector("#culPick").onchange=e=>{c.pick=e.target.value;save()};
+    m.querySelector("#culOk").onclick=()=>{const mOK=M.every(x=>!!c.mention[x.key]===["soma","miki","mizuho","sota"].includes(x.key));
+      const aOK=M.every(x=>!!c.alibi[x.key]===["soma","yukari"].includes(x.key));
+      if(mOK&&aOK&&c.pick==="三代蒼真")close("ok");else{errFx();toast("いや、条件に合致しないようだ…")}}}});
+  if(r==="ok"){flag({culDone:true});const rv=$("#reveal");rv.style.display="flex";rv.querySelectorAll("div").forEach(d=>d.style.opacity=0);
+    setTimeout(()=>{rv.querySelectorAll("div").forEach(d=>d.style.opacity=1);rv.onclick=()=>{rv.onclick=null;rv.style.display="none";runFlow("startP8")}},1100)}}
+let methodIntro=false;
+async function openMethod(){if(!methodIntro){methodIntro=true;await sub(["そうか、これで窃盗をしなくても良いと伝えられるかもしれない...！どう入手できる、と伝えられるだろうか？"])}
+  const bank=SCN.methodBank,m0=S.method;const sel=k=>`<select data-k="${k}"><option value="">──選択──</option>${bank.map(w=>`<option${m0[k]===w?" selected":""}>${esc(w)}</option>`).join("")}</select>`;
+  const r=await modal(`<div class="mt">入手方法をまとめる</div><div class="ms">語群から言葉を選んで、穴を埋めよう</div><div class="mline"><input data-k="m1" placeholder="工房の名前を入力" value="${esc(m0.m1||"")}">に行き${sel("m2")}ことで、椅子を${sel("m3")}ことができる</div><div class="mbtns"><button class="mb c" data-r="x">閉じる</button><button class="mb ok" data-r="__keep" id="mOk">確定する</button></div>`,{onOpen:(m,close)=>{
+    m.querySelectorAll("[data-k]").forEach(x=>x.oninput=x.onchange=()=>{m0[x.dataset.k]=x.value;save()});
+    m.querySelector("#mOk").onclick=()=>{if(String(m0.m1||"").trim()==="灯火堂"&&m0.m2==="無償貸出を申し込む"&&m0.m3==="無料で借りる")close("ok");else errFx()}}});
+  if(r==="ok"){okFx();flag({methodDone:true});setTimeout(enterP10,1000)}}
+function enterP10(){S.phase=10;save();show("photos");openPhoto("tokado");hist("灯火堂の無償貸出を発見","photos");
+  sub(["（そうか、灯火堂なら椅子を無料で借りられたんだ…！この方法を、事件を起こす前の蒼真に伝えよう。カメラで読み取った灯火堂のカタログ写真もある。これを添えて、メモに書き込めば——きっと届くはず。）"])
+   .then(()=>{closePhoto();S.inputMode="catalog";save();show("memo")})}
+function enterP12(){S.phase=12;save();refresh();hist("父の手紙を発見した","photos");
+  sub(["（そういう事情があったのか・・・）","（お父さんの体調が悪くなったあとすぐに助けに入れるなら、未来を変えられるかもしれない）","（そうすればチケットを断られる出来事も、椅子の盗難も起きないはず）","（当時の蒼真さんに、どうしたら手紙を見せられるだろう）"])
+   .then(()=>{flag({editUnlocked:true});show("memo")})}
+
+/* ================= シナリオ ================= */
+function kOpened(){try{return +(localStorage.getItem("anomaku_k_opened")||0)>(S.snsAt||Infinity)}catch(e){return false}}
+async function alibiOpen(a){if(!(a&&a.auto)||curView==="memo"){show("memo");return true}
+  const n=$("#notice");n.style.display="flex";memoBadge=true;if(curView==="home")renderHome();
+  n.onclick=()=>{n.style.display="none";show("memo")};
+  while(curView!=="memo"){if(S.phase!==7||F().culDone){n.style.display="none";memoBadge=false;return false}await sleep(400)}n.style.display="none";memoBadge=false;return true}
+setInterval(()=>{const f=F(),m=C.alibiAutoMin||[];if(S.phase!==7||f.culDone||!S.snsAt||S.flow||subActive||$("#modalbg").style.display==="flex")return;
+  if(kOpened())return;const min=(Date.now()-S.snsAt)/60000;S.alibiAuto=S.alibiAuto||0;
+  if(S.alibiAuto<1&&m[0]&&min>=m[0]){S.alibiAuto=1;save();runFlow("alibi1",{auto:true})}
+  else if(S.alibiAuto<2&&m[1]&&min>=m[1]&&!f.alibiGuide){S.alibiAuto=2;save();runFlow("alibi2",{auto:true})}},10000);
+function alibiHint(n){if(S.phase!==7||F().culDone){toast("今は関係ないコードのようだ");return}
+  if(S.flow){toast("会話が終わってから、もう一度試してください");return}
+  okFx();S.alibiAuto=Math.max(S.alibiAuto||0,n);save();runFlow(n===1?"alibi1":"alibi2")}
+const FLOWS={
+  async alibi1(a){if(!await alibiOpen(a))return;
+    await soma(["そういえば、アリバイってどうやって確かめればいいんだろう。","このスマホのSNSには、今日（8月20日）までの投稿しかないよね。10月21日のことは、まだ誰も書いてないはずだ。"],{t:1600});
+    await say(["確かに、蒼真さんのスマホの中は2018年8月20日で止まっている。\n⟪でも、2026年にいる自分なら、その後の投稿も見られるのでは…？⟫"]);
+    hist("アリバイは、2018年8月20日のスマホの中では確かめられない","sns")},
+  async alibi2(a){if(!await alibiOpen(a))return;
+    await soma(["【名前】のいる2026年からなら、SNSの“その後”が見られるんじゃないかな。","SNSの画面の上にURLが出てるよね？ それを【名前】のブラウザで開いてみたら？"],{t:1600});
+    await sysBox("【SNSの上部のURLを「コピー」して、自分のブラウザ（Safari／Chrome）に貼り付けて開こう】");
+    flag({alibiGuide:true});hist("SNSのURLを自分のブラウザで開くと「その後」が見られる","sns")},
+  async bootUp(){$("#boot").style.display="flex";S.phase=1;save();show("home");hist("見知らぬスマホとつながった","");
+    await sleep(2500);$("#boot").style.display="none";
+    await sub(["（引き継ぎ資料を開いたはずなのに…）あれ…？ 画面が勝手に切り替わった。自分のスマホのはずなのに、見たことのないホーム画面になっている。なんだかホーム画面が古臭いな。一体いつのスマホなんだろう？？","何か手がかりになるものはないだろうか...？「写真」アプリを探そう。"])},
+  async afterFirstText(o){await sleep(((o&&o.len)||5)*50+700);
+    await sub(["その時、何かが起こってしまったような、繋がったような、不思議な心地がした"]);quake();await sleep(1300);
+    S.phase=4;save();refresh();await FLOWS.startP4()},
+  async startP4(){S.inputMode="none";save();
+    await soma(["あれ、知らない間にメモが増えてる？","誰か俺のスマホにアクセスしてるってこと？","誰ですか？"],{id:"p4m1",t:2300});
+    await me(["驚かせてごめんなさい！","たまたまこのメモにつながってしまって...","これを見れば、演劇部が廃部になった理由が分かるって言われたんです"],{id:"p4m2"});
+    await soma(["廃部？","何か勘違いをしているんじゃないかな？","だって今まさに、俺が演劇部の主将をしているんだよ"],{id:"p4m3"});
+    await me(["「今まさに」...？","いつの話をしているんですか？演劇部は去年廃部になっています。","これは数年前に主将を務めていた、「三代蒼真」という人のスマホのはずです。あなたが三代さんですか？"],{id:"p4m4"});
+    await soma(["何を言っているんだ…？去年って、全国優勝した年だけど…。","なんか、悪質なスパムかな？","これ以上話しても無駄なので、じゃあね"],{id:"p4m5",t:2200});
+    await say(["しまった、言い方がまずかった…どうにかしてやり直せないかな…","ん？ メッセージの横に「削除」ボタンがある。自分が送ったメッセージを消せるのかな……？ダメ元で、まずかったメッセージを消してみよう"]);
+    flag({editIcons:true,tutorial:true});if(curView==="memo")renderChat()},
+  async startP4b(){
+    await me(["驚かせてごめんなさい。いたずらじゃないんです。","自分は2026年の生徒で、演劇部室の片付け中に、自分のスマホがなぜかあなたのスマホとつながってしまったんです。"],{id:"p4m6"});
+    await soma(["2026年…？どういうこと？","今は2018年だよ？","未来から通信しているなんて、信じられないな…"],{id:"p4m7",t:2200});
+    await say(["どうやら、このスマホで過去の蒼真さんと連絡を取れているらしい...？何か、こっちが2026年であるということを証明できるものはないだろうか。⟪今が2026年8月だと分かるようなものを写真に撮って送れたらいいんだけど...⟫"]);
+    S.inputMode="camera";save();renderComposer()},
+  async afterCalendar(){S.inputMode="none";save();renderComposer();push({type:"me",text:"",attach:"2026年8月のカレンダー"});
+    await sleep(900*SP());
+    await soma("確かに、このカレンダーはうちの部活のものだ...本当に【名前】は2026年の生徒なんだね",{t:2500});
+    await soma("この筆跡も、まさに顧問の先生のもの...ということはその後もずっと演劇部の顧問をしているのか。信じるしかないな");
+    await me("信じてくれるんですね…！あの、部室にあるトロフィーも見ました。2017年に全国優勝した、すごく強くて素敵な部活ですよね。でも…学校の記録では、あなたの代の後に廃部になったことになっているんです。");
+    await soma("廃部…！？なぜ！？弱くなったからってこと！？俺たちだって今、次の大会に向けて必死に練習しているのに…！");
+    await me("このスマホの中に、その謎が眠っているみたいなんです。真相を明らかにするのを手伝ってくれませんか？廃部を防ぎたいんです。そして…自分も演劇部に入りたいんです！");
+    await soma("…【名前】の言うことが本当なら、俺も真相を知りたい。未来の後輩に頼まれたら、断れないしね。\nあらためて、俺の名前は三代蒼真。第31期の主将だ。君の名前は？なんて呼べばいい？",{t:2600});
+    chain=false;S.inputMode="name";save();renderComposer()},
+  async afterName(){
+    await me("自分の名前は...【入力した名前】です。");
+    await soma("じゃあ【名前】、よろしくね！じゃあ早速だけど…【名前】の言う通り廃部になってしまうとしたら、その前兆となる「違和感」が俺の時代に存在するはずだ。【名前】の時代の情報と、俺のスマホの中の情報を見比べて、その違和感を見つけることはできないかな？",{t:2400});
+    await me("やってみます！");
+    hist("2018年の蒼真と連絡がついた","memo");
+    await say(["よし、それではこのスマホの中の情報と、今ここにいる空間を見比べて、何が起きているかの情報を探ろう"]);
+    S.phase=5;save();refresh();
+    await sysBox("【ホーム画面に戻って、画面下の「🔎 推理をまとめる」を開こう】\n（見比べる3か所が書いてあるよ）");markGuide()},
+  async startP6(){S.phase=6;S.inputMode="none";save();show("memo");hist("廃部の原因＝2018年の不祥事と推理","");
+    await sleep(700*SP());
+    await me("2018年の全国大会直前におきた不祥事が理由で、31代は全国大会に出場できなかった");
+    await soma(["不祥事！？しかも俺の代で…！？","そんな事件があったら顧問の先生が報告書を書いているはず。金庫に入れて保管していると思うけど、","【名前】、部室に金庫はある？"],{t:2500});
+    await me(["金庫なら教室の前にあります！","でも、鍵がかかっているみたいです…。4桁の暗証番号が必要です。"]);
+    await soma(["あ、そういえば、前に先輩から金庫の暗証番号について手紙をもらったな。","えーと…","そういえばこんな紙があったな。写真を送るよ"]);
+    await soma(["これだ。"],{img:"safe-note.jpg",t:1600});
+    await soma(["うーん、難しいな...","よかったら考えてくれないか"]);
+    await sysBox("【金庫のパスワードが分かったら、実際に金庫を開けに行こう！】\n（金庫を開けて中の報告書を見つけたら、カメラで撮影して送ろう）");
+    S.inputMode="camera";save();renderComposer()},
+  async startP7(){S.phase=7;S.inputMode="none";save();refresh();hist("金庫の報告書を発見（2018/10/21・窃盗事件）","");
+    push({type:"sys",text:"報告書の写真を確認しました"});
+    await soma(["よかった、無事金庫が開けられたんだね！","…なるほど、窃盗事件があって犯人が退学になったのか...","俺の代に起こるなんて…これをきっかけに新入部員も一気に減り、衰退していったってことなのか"],{t:2500});
+    await me(["そうみたいです...","この事件、防げないでしょうか？"]);
+    await soma(["俺の代の同期は全部で6人だった。","…この中に犯人がいるってことだよね。もし犯人の特徴や行動が分かるなら、絞り込めるかもしれない"]);
+    await me(["確かに報告書には、SNSの投稿内容が犯人特定の鍵になったと書いてありました。","―アンティークの椅子について言及していた\n―犯行時間は19時00分。その間にアリバイがない"]);
+    await soma(["よし、SNSを探って犯人を特定しよう。","このスマホにもSNSアプリが入っているはずだから、みんなの投稿を見てみてくれないか？"]);
+    chain=false;okFx();flag({snsUnlocked:true,snsBadge:true});toast("SNSアプリのロックが解除された")},
+  async startP8(){S.phase=8;save();show("memo");hist("犯人＝三代蒼真本人と判明","sns");
+    await sleep(800*SP());
+    await soma("どうだった？何かわかったかな？",{t:1800});
+    await me("蒼真さんが犯人だと思います");
+    await soma(["…","俺が犯人…？","人を犯人扱いするからには、証拠があるんだよね？"],{t:2400});
+    await me(["直接蒼真さんの名前が書いてある証拠はなかったけど…情報を整理すると蒼真さんだとしか考えられないんです。信じたくないけど…","何か隠していることがあるんじゃないですか？"]);
+    await soma(["隠していること…？ 【名前】もそういう風に言うんだね。","俺は主将がやるべきことをやろうとしているだけだよ。","【名前】とはもう話したくない。"],{t:2400});
+    await me(["蒼真さん！"]);
+    await sleep(2400*SP());
+    flag({chatDead:true});S.inputMode="dead";save();renderComposer();
+    await sub(["返事がない…どうしよう…","信じたくないけど、蒼真さんが犯人としか思えない…","なんとかして蒼真さんを止める方法を探さないと…！","そういえば、このメモには鍵のかかった⟪「プライベート」⟫があった。蒼真さんが誰にも言えないことが、書いてあるかもしれない…"]);
+    await sysBox("【メモ上部の「🔒 プライベート」を開いてみよう】");privGuide()},
+  async afterCatalogSend(){S.inputMode="none";save();renderComposer();
+    push({type:"me",text:"蒼真さん、アンティークの椅子、『灯火堂』という工房で学生団体に無料で貸し出してもらえるんです！このカタログを見てください。問い合わせてみてください！",attach:"灯火堂 無償貸出カタログ"},true);
+    await sleep(3600*SP());
+    await me(["蒼真さん、どうしてもこの椅子が必要なんですよね。でも盗まなくても手に入れられます。無理にひとりでどうにかしようとしないでください！"]);
+    await soma(["しつこいなと思ってはいたが、【名前】の熱さにはやられたよ"],{t:2200});
+    await me(["蒼真さん！"]);
+    await soma(["灯火堂…道具を無償で貸してくれる工房があるんだね。知らなかった。"],{t:2200});
+    await soma(["【名前】、ありがとう。","さっきは急に態度悪くして、ごめん。"],{t:2200});
+    await soma(["灯火堂、問い合わせてみるよ。これであの椅子が手に入る。","未来の後輩ためにも頑張るよ。絶対、大会優勝するから！"],{t:2600});
+    await say(["（よし…！これで蒼真さんは椅子を借りられる。窃盗事件は起きない。演劇部の未来は変わったはず…！）"]);
+    fxOn("fxWhiteSlow",5900);await sleep(6100);await FLOWS.startP11()},
+  async startP11(){S.phase=11;S.inputMode="dead";save();show("memo");
+    await sub(["……ふと顔を上げて周囲を見渡してみたが、部室の様子は特に変わっていない。","埃をかぶった、廃部になったままの空っぽの部屋だ。","おかしいな……過去を変えたなら、今ここにある景色も変わるはずじゃ……？"]);
+    fxOn("fxRipple",950);quake();
+    for(const [ms,d] of [[400,"2018/9/14"],[500,"2018/10/8"],[500,"2018/10/27"]]){await sleep(ms);S.dateStr=d;save();refreshHeader()}
+    await sleep(500);
+    await sub(["……スマホの画面が更新されている。","日付が……「2018年10月27日」？","私がメモを書き換えた日から、時間が進んでいる……？"]);
+    await sub(["ふと、スマホを見ると、そこにはこんな新聞記事が目に入った。"]);
+    await modal(`<div class="news"><div class="nh"><img src="assets/crest.jpg" alt=""><div><div class="nt">照里だより</div><div class="nsub">照里高校の出来事やお知らせをお届けします</div></div><div class="nm"><b>10</b>2018 月号</div></div><div class="hl">照里高校演劇部<br>全国大会出場を辞退</div><div class="bd">全国高等学校演劇大会に出場を予定していた照里高校演劇部は26日、出場を辞退した。関係者によると、中心である主将が体調を崩し舞台に立てる状態にないためだという。同部は昨年の全国大会優勝校であり、連覇への期待が高まっていた。学校は不適切な管理体制がなかったか、演劇部を調査する方針だという。学校側は指導・管理体制に問題がなかったか等、経緯の確認を進める見通しだ。</div></div><div class="mbtns"><button class="mb ok" data-r="ok">閉じる</button></div>`);
+    await sub(["（どうして…！？事件は防いだはずなのに、結局大会に出られていない…！一体何が起こったんだ…？）"]);
+    toast("メモが更新されています");flag({shukiNew:true});if(curView==="memo")renderChat();hist("蒼真に伝えた——それでも大会には出られなかった","private")}
+};
+async function runFlow(name,arg){S.flow={name,at:S.chat.length,arg:arg||null,phase:S.phase};save();
+  try{await FLOWS[name](arg)}finally{if(S.flow&&S.flow.name===name){S.flow=null;save()}chain=false;refresh()}}
+
+/* ================= 世界の書き換え ================= */
+async function doRewrite(){const w=$("#wo");w.innerHTML=SCN.woLines.map(t=>`<div>${esc(t)}</div>`).join("");w.style.display="flex";
+  for(let k=0;k<SCN.woLines.length;k++){await sleep((k?1500:1400)*SP());w.children[k].style.opacity=1}
+  await sleep(1800*SP());
+  okFx();S.phase=13;S.dateStr="2026/8/20";S.inputMode="none";S.chat=[];S.unlocked.victory=true;
+  Object.assign(S.flags,{rewritten:true,chatDead:true,editIcons:false,shukiNew:false});
+  try{localStorage.setItem(WKEY,"after")}catch(e){}
+  hist("世界が、書き換わった","memo");save();w.style.display="none";show("home");
+  setTimeout(showClear,1200)}
+function showClear(){const c=$("#clear");
+  c.innerHTML=`<img src="assets/keyvisual.jpg" alt="あの日継がれた幕を引く"><div class="ct1">あなたは、無事に演劇部の廃部を止めることに成功しました。ゲームクリアです。</div><div class="ct2">終了時間まで、スマホの中やSNSを見て、しばらくお待ちください。</div><button class="nx" id="clNext">次へ ›</button>`;
+  c.style.display="flex";
+  $("#clNext").onclick=()=>{c.innerHTML=`<div class="news" style="max-width:440px;text-align:left"><div class="nh"><div class="nt">照里新聞</div><div class="nm" style="font-size:12px">2017年3月</div></div><div class="hl">SNS「コトノハ」<br>サービス終了へ</div><div class="bd">SNS「コトノハ」は今月末をもってサービスを終了する。運営会社は同日、後継サービスとして新SNS「コトダマ」をリリースしたと発表した。過去の投稿の多くは新サービスへ引き継がれる見込みで、利用者は同じ言葉を新しい場所で続けられるという。</div><div style="display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid #c9cfdb;padding-top:14px;margin-top:12px;flex-wrap:wrap"><span style="font-size:13.5px;font-weight:700">照里高校演劇部のコトダマを見る →</span><span style="font-family:monospace;font-size:13px;background:#fff;border:1px solid #c9cfdb;border-radius:6px;padding:6px 10px;-webkit-user-select:text;user-select:text">${esc(C.snsUrlAfter)}</span><button id="clOpen" style="background:#1b2a4e;color:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px">コピー</button></div></div><button class="nx" id="clClose">閉じる</button>`;
+    $("#clOpen").onclick=()=>copyText(C.snsUrlAfter);
+    $("#clClose").onclick=()=>{c.style.display="none";curView="lock";$("#hdr").style.visibility="hidden";VIEWS.forEach(id=>$("#"+id).classList.remove("on"));S.pre="archive";save();showArchive(true)}}}
+
+/* ================= ヒント・履歴・ログ ================= */
+$("#hintBtn").onclick=async()=>{flag({guideHint:false});
+  const hp=objPhase()===3?4:objPhase();const hs=(SCN.hints[hp]||SCN.hints[12]).filter(Boolean);const op=S.hintOpened[hp]||0;
+  const r=await modal(`<div class="mt">ヒント</div><div class="ms">チーム全員の同意を得てから見よう。</div>${hs.map((t,i)=>`<div class="hrow"><div class="ht">ヒント${i+1}</div>${i<op?`<div class="hx">${esc(t)}</div>`:i===op?`<button data-r="open">ヒント${i+1}を開く</button>`:'<div class="hl">前のヒントを開くと表示できます</div>'}</div>`).join("")}<div class="mbtns"><button class="mb ok" data-r="x">閉じる</button></div>`);
+  if(r==="open"){S.hintOpened[hp]=op+1;save();$("#hintBtn").click()}};
+$("#histBtn").onclick=async()=>{const r=await modal(`<div class="mt">これまでやったこと／分かったこと</div>${S.history.length?S.history.map((h,i)=>`<div class="hist"><div>${esc(h.text)}</div>${h.screen?`<button data-r="j${i}">見る</button>`:""}</div>`).join(""):'<div class="ms">まだ記録はありません。</div>'}<div class="mbtns"><button class="mb ok" data-r="x">閉じる</button></div>`);
+  if(r&&r[0]==="j"){const sc=S.history[+r.slice(1)].screen;if(sc==="private"&&!F().privateUnlocked)show("memo");else show(sc)}};
+$("#logBtn").onclick=()=>{const items=S.chat.map(m=>({k:m.type==="soma"?"":m.type==="me"?"me":"sys",t:(m.attach?"🖼 "+m.attach+"\n":"")+m.text,at:m.at})).concat(S.subLog.map(s=>({k:"th",t:s.text,at:s.at}))).sort((a,b)=>a.at-b.at);
+  modal(`<div class="mt">会話ログ</div>${items.length?items.map(i=>`<div class="log ${i.k}">${i.k===""?"蒼真：":""}${esc(i.t)}</div>`).join(""):'<div class="ms">まだ会話はありません。</div>'}<div class="mbtns"><button class="mb ok" data-r="x">閉じる</button></div>`)};
+
+/* ================= スタッフ用 ================= */
+async function staff(){const r=await modal(`<div class="mt">スタッフ用メニュー（フェーズジャンプ）</div><div class="ms">現在：P${S.phase}${F().rewritten?"（書き換え後）":""}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[1,2,3,4,5,6,7,8,9,10,11,12,13].map(n=>`<button class="qopt" style="text-align:center;margin:0" data-r="p${n}">P${n}</button>`).join("")}</div>${S.phase===7&&!F().culDone?`<div class="ms" style="margin-top:10px">アリバイのヒントを出す</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="qopt" style="margin:0" data-r="alb1">① 気づかせる</button><button class="qopt" style="margin:0" data-r="alb2">② URLを案内</button></div>`:""}<div class="mbtns"><button class="mb c" data-r="reset">状態リセット</button><button class="mb ok" data-r="x">閉じる</button></div>`);
+  if(r==="reset"){localStorage.removeItem(KEY);try{localStorage.removeItem(WKEY)}catch(e){}location.reload()}
+  if(r==="alb1"||r==="alb2"){setTimeout(()=>alibiHint(r==="alb1"?1:2),300);return}
+  if(r&&r[0]==="p")jump(+r.slice(1))}
+function jump(p){const name=S.name||"君";S=fresh();S.name=name;S.screen="home";S.phase=Math.min(p,12);
+  const f=S.flags;f.photosSubDone=f.memoSubDone=f.camGuideDone=true;
+  if(p>=5){f.editIcons=true;f.tutorialDone=true}
+  if(p>=6)f.dedDone=true;if(p>=7)f.keyDone=true;if(p>=8){f.culDone=true}if(p>=9){f.chatDead=true;S.inputMode="dead"}
+  if(p>=9){f.privateUnlocked=true;f.p9SubDone=p>9}if(p>=10)f.methodDone=true;if(p>=12){S.dateStr="2018/10/27";f.shukiIntroDone=true}
+  if(p>=12){f.editUnlocked=true;S.unlocked.letter=true}
+  if(p>=7)f.snsUnlocked=true;if(p>=10)S.unlocked.tokado=true;
+  if(p===10)S.inputMode="catalog";if(p===9)S.screen="private";
+  const rf={4:"startP4",6:"startP6",8:"startP8",11:"startP11"}[p];if(rf){S.flow={name:rf,at:0,arg:null};S.screen="memo"}
+  try{localStorage.removeItem(WKEY)}catch(e){}
+  if(p===13){S.phase=13;S.dateStr="2026/8/20";Object.assign(f,{rewritten:true,chatDead:true,editIcons:false});try{localStorage.setItem(WKEY,"after")}catch(e){}}
+  save();location.reload()}
+
+
+/* ================= 入口：部活アーカイブ（2026年の学校アプリ） ================= */
+const ARCH_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 4l8 3.5-8 3.5z"/><path d="M6 9v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V9"/><path d="M20 7.5v5"/></svg>';
+const CLUBS=[["🎺","吹奏楽部","#fde9c9",true],["🎨","美術部","#e6e1fb",true],["⚽","サッカー部","#dff3e4",true],["🎭","演劇部","#f6dbe0",false],["📷","写真部","#dceef9",true],["🏀","バスケットボール部","#fde2cf",true]];
+function showInstall(){const v=$("#install");v.style.display="flex";$("#lock").style.display="none";
+  v.innerHTML=`<div class="ist"><div class="row1"><div class="aico">${ARCH_ICON}</div><div><h1>照里高校 部活アーカイブ</h1><div class="pub">照里高等学校</div><button class="getb" id="getBtn">入手</button></div></div>
+  <div class="meta"><div><b>4.6</b>評価</div><div><b>教育</b>カテゴリ</div><div><b>12+</b>年齢</div></div></div>
+  <div class="isd"><h2>説明</h2>歴代の部活動の記録・写真・引き継ぎ資料を、在校生がいつでも見られる学校公式アプリです。部室の片付けや、先輩からの引き継ぎにご活用ください。</div>
+  <div class="ishots"><div>部活一覧</div><div>引き継ぎ資料</div><div>活動の記録</div></div>`;
+  $("#getBtn").onclick=()=>{const b=$("#getBtn");b.classList.add("ring");b.onclick=null;
+    b.innerHTML='<svg width="30" height="30" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#dbe3ec" stroke-width="3"/><circle id="ringc" cx="18" cy="18" r="15" fill="none" stroke="#0a7aff" stroke-width="3" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)" style="transition:stroke-dashoffset 2.2s linear"/></svg>';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$("#ringc").style.strokeDashoffset="0"));
+    setTimeout(()=>{b.classList.remove("ring");b.textContent="開く";b.onclick=()=>launchApp()},2400)}}
+async function launchApp(){const v=$("#install"),L=$("#launch"),ic=v.querySelector(".aico").getBoundingClientRect(),app=$("#app").getBoundingClientRect();
+  L.querySelector(".lc .aico").innerHTML=ARCH_ICON;
+  Object.assign(L.style,{display:"block",transition:"none",left:(ic.left-app.left)+"px",top:(ic.top-app.top)+"px",width:ic.width+"px",height:ic.height+"px",borderRadius:"22px"});L.classList.remove("full");
+  void L.offsetWidth;L.style.transition="";v.classList.add("leave");
+  Object.assign(L.style,{left:"0px",top:"0px",width:"100%",height:"100%",borderRadius:"0px"});L.classList.add("full");
+  await sleep(1900);
+  S.pre="archive";save();v.style.display="none";v.classList.remove("leave");showArchive();$("#archive").classList.add("enter");
+  L.style.transition="opacity .35s";L.style.opacity="0";await sleep(380);L.style.display="none";L.style.opacity="";L.classList.remove("full");
+  setTimeout(()=>{$("#archive").classList.remove("enter");const a=$("#ialert");a.style.display="flex";a.onclick=e=>{if(e.target.closest("[data-al]"))a.style.display="none"}},700)}
+function showArchive(detail){const v=$("#archive"),aft=!!F().rewritten;v.style.display="flex";$("#lock").style.display="none";$("#install").style.display="none";
+  if(!detail){v.innerHTML=`<div class="ahd"><div class="s">照里高等学校</div><div class="t">部活アーカイブ</div></div><div class="abody">
+    <div class="anote">歴代の部活動の記録と、引き継ぎ資料を見ることができます。</div><div class="alabel">部活動一覧</div>
+    ${CLUBS.map((c,i)=>{const on=c[3]||(aft&&c[1]==="演劇部");return `<button class="club" data-c="${i}"><span class="ci" style="background:${c[2]}">${c[0]}</span><span class="cn">${c[1]}</span><span class="cs ${on?"on":"off"}">${on?"活動中":"活動終了"}</span></button>`}).join("")}</div>`;
+    v.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=CLUBS[+b.dataset.c];if(c[1]==="演劇部")showArchive(true);else toast(aft?"今は演劇部のページを見てみよう":"今は演劇部の片付けをしに来たんだった")});return}
+  v.innerHTML=`<div class="ahd"><button class="aback" id="abk">‹ 部活動一覧</button><div class="t">演劇部</div></div><div class="abody"><div class="cdet"><h2>照里高校 演劇部</h2><div class="yr">${aft?"創立1988年　活動中":"1988年〜2025年"}</div>
+    <div class="msg">${aft?"全国大会優勝2回（2001年・2017年）。\n部員募集中！ 演劇って楽しい、を一緒に。":"照里高校演劇部は、部員不在のため2025年度をもって活動を終了しました。\n38年間、応援してくださった皆さまに心より感謝申し上げます。\n\n※部室は2026年8月29日に片付けを行います。"}</div>
+    <div class="hand"><div class="h1">引き継ぎ資料</div><div class="h2">歴代の部員が残した資料</div><button id="handBtn">引き継ぎ資料を開く</button></div></div></div>`;
+  $("#abk").onclick=()=>showArchive(false);
+  $("#handBtn").onclick=()=>{if(aft){v.style.display="none";S.pre="";save();show("home");return}connect()}}
+async function connect(){const v=$("#archive"),b=$("#handBtn");b.textContent="資料を読み込んでいます…";b.onclick=null;
+  await sleep(1400);v.classList.add("jitter");await sleep(900);
+  const g=$("#glitch"),gt=$("#gtxt");g.style.display="block";
+  for(const t of["CONNECTING…","SYNC ████","██████","CONNECTED"]){gt.textContent=t;await sleep(520)}
+  g.style.display="none";v.classList.remove("jitter");v.style.display="none";S.pre="lock";save();show("lock")}
+/* ================= 起動 ================= */
+$("#lockBtn").onclick=()=>{if(S.phase===0)runFlow("bootUp");else show(S.screen&&S.screen!=="lock"?S.screen:"home")};
+function boot(){refreshHeader();
+  if(F().rewritten&&S.pre==="archive"){curView="lock";$("#hdr").style.visibility="hidden";showArchive(false);return}
+  if(S.phase===0){if(S.pre==="lock"){show("lock");return}curView="lock";$("#hdr").style.visibility="hidden";if(S.pre==="archive")showArchive(false);else showInstall();return}
+  if(S.flow){const fl=S.flow;S.chat=S.chat.slice(0,fl.at);S.flow=null;save();show(["memo","home"].includes(S.screen)?S.screen:"memo");runFlow(fl.name,fl.arg);return}
+  show(S.screen&&S.screen!=="lock"?S.screen:"home")}
+boot();
+})();
+</script>
+</body>
+</html>
